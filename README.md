@@ -38,6 +38,8 @@ Mes supports de cours, TD, TP et Colles. Rédigé en Quarto/LaTeX. Solutions int
 ## TD n°6 — Ondes électromagnétiques (Propagation dans le vide)
 
 - 📄 [Énoncé (PDF)](https://dariusmofakhami.github.io/Enseignements/TD/TD_ondes_EM.pdf)
+- ✅ [Corrigé (PDF)](https://dariusmofakhami.github.io/Enseignements/TD/TD_ondes_EM_solution.pdf)
+
 
 ## TD n°7 — Ondes électromagnétiques (Propagation en milieux variables)
 
