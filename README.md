@@ -44,6 +44,7 @@ Mes supports de cours, TD, TP et Colles. Rédigé en Quarto/LaTeX. Solutions int
 ## TD n°7 — Ondes électromagnétiques (Propagation en milieux variables)
 
 - 📄 [Énoncé (PDF)](https://dariusmofakhami.github.io/Enseignements/TD/TD_ondes_EM_2.pdf)
+- ✅ [Corrigé (PDF)](https://dariusmofakhami.github.io/Enseignements/TD/TD_ondes_EM_2_solution.pdf)
 
 
 ## Annales d'électro-magnétisme
