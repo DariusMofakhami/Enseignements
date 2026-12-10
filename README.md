@@ -46,6 +46,11 @@ Mes supports de cours, TD, TP et Colles. Rédigé en Quarto/LaTeX. Solutions int
 - 📄 [Énoncé (PDF)](https://dariusmofakhami.github.io/Enseignements/TD/TD_ondes_EM_2.pdf)
 - ✅ [Corrigé (PDF)](https://dariusmofakhami.github.io/Enseignements/TD/TD_ondes_EM_2_solution.pdf)
 
+## TD n°8 — Diffusion thermique
+
+- 📄 [Énoncé (PDF)](https://dariusmofakhami.github.io/Enseignements/TD/TD_diffusion.pdf)
+- ✅ [A venir]()
+
 
 ## Annales d'électro-magnétisme
  

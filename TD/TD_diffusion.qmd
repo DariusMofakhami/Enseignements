@@ -1,0 +1,1311 @@
+---
+title: "Planche de Diffusion thermique (PC)"
+subtitle: "– Conduction, résistances thermiques et régimes variables –"
+solution: false
+# solution: true
+header-left: "TD IPESUP 2026-2027"
+header-right: "Diffusion thermique (PC)"
+footer-left: "D. Mofakhami"
+footer-right: ""
+format:
+  pdf:
+    documentclass: article
+    template: td-template.tex
+    geometry: margin=2.5cm,headheight=28pt
+    fontsize: 11pt
+    number-sections: true
+    toc: false
+mainfont: "Latin Modern Roman"
+header-includes:
+  - \usepackage[european]{circuitikz}
+---
+
+<!--
+Pour compiler l'énoncé seul :        quarto render TD_diffusion.qmd
+Pour compiler avec les solutions :   quarto render TD_diffusion.qmd --metadata solution:true
+(ou changer directement "solution: true" dans l'en-tête ci-dessus)
+Exercices 10.2, 10.4, 10.5, 10.10 à 10.14 du chapitre « Diffusion thermique ».
+-->
+
+## Isolation d'une pièce (d'après CCP) ($\star$)
+
+```{=latex}
+\noindent
+\begin{minipage}[t]{0.58\linewidth}
+\vspace{0pt}
+\textbf{1.} On considère une barre cylindrique de longueur $L$, de section $S$ et de conductivité thermique $\lambda$. La surface latérale de la barre est thermiquement isolée. On néglige tout effet de bord. La barre est en contact à ses extrémités avec des thermostats parfaits de température $T_1$ en $x = 0$ et $T_2$ en $x = L$.
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\linewidth}
+\vspace{0pt}
+\begin{center}
+\begin{tikzpicture}[scale=0.8, >=Stealth, every node/.style={font=\small}]
+  \draw (0,0) ellipse (0.35 and 0.8);
+  \draw (3,0) ellipse (0.35 and 0.8);
+  \draw (0,0.8) -- (3,0.8);
+  \draw (0,-0.8) -- (3,-0.8);
+  \draw[->] (-1,0) -- (4,0) node[right] {$x$};
+  \node[below left] at (0,0) {$0$};
+  \node[below right] at (3,0) {$L$};
+  \node at (3.6,0.9) {$S$};
+\end{tikzpicture}
+\end{center}
+\end{minipage}
+```
+
+**a.** Quelle est l'unité du vecteur densité de flux thermique $\vec{\jmath}_{th}$, et celle du flux thermique $\phi$ (flux de $\vec{\jmath}_{th}$ à travers une section droite de surface $S$) ? Rappeler la loi de Fourier et justifier le signe de cette loi.
+
+**b.** Montrer que le flux thermique $\phi(x)$ se conserve. En déduire $T(x)$ en fonction de $T_1$, $T_2$, $x$ et $L$.
+
+**c.** Calculer la résistance thermique $R_{th}$ de la barre.
+
+**2.** On considère une barre de section $S$, de conductivité thermique $\lambda_1$ et de longueur $L_1$, en contact à son extrémité avec une barre de même section $S$, de conductivité $\lambda_2$ et de longueur $L_2$. On impose la température $T_1$ en $x = 0$, à l'entrée de la première barre, et $T_2$ en $x = L_1 + L_2$, à la sortie de la seconde, comme le montre la figure ci-dessous.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[scale=0.8, >=Stealth, every node/.style={font=\small}]
+  \draw (0,0) ellipse (0.35 and 0.8);
+  \draw[dashed] (3,0) ellipse (0.35 and 0.8);
+  \draw (7,0) ellipse (0.35 and 0.8);
+  \draw (0,0.8) -- (7,0.8);
+  \draw (0,-0.8) -- (7,-0.8);
+  \draw[->] (-1,0) -- (8,0) node[right] {$x$};
+  \node[below left] at (0,0) {$0$};
+  \node at (1.5,0.4) {$\lambda_1$};
+  \node at (5,0.4) {$\lambda_2$};
+  \node[left] at (-0.4,0.9) {$T_1$};
+  \node[right] at (7.4,0.9) {$T_2$};
+  \draw[<->] (0,-1.2) -- (3,-1.2) node[midway, below] {$L_1$};
+  \draw[<->] (3,-1.2) -- (7,-1.2) node[midway, below] {$L_2$};
+\end{tikzpicture}
+\end{center}
+```
+
+**a.** Déterminer la résistance thermique de l'ensemble des deux barres.
+
+**b.** Calculer la température de jonction $T_j$ entre les deux barres en $x = L_1$, en fonction de $T_1$, $T_2$, $R_{th1}$ et $R_{th2}$.
+
+**3.** On étudie une pièce imparfaitement isolée. Il existe des pertes à travers le double vitrage des **quatre** fenêtres de la pièce. Chaque double vitrage, de surface $S = 1{,}8\ \text{m}^2$, est constitué de deux vitres de conductivité thermique $\lambda_v = 1{,}2\ \text{W}\cdot\text{m}^{-1}\cdot\text{K}^{-1}$, de même surface $S$ et d'épaisseur $e_v = 2{,}5\ \text{mm}$. Entre les deux vitres se trouve une tranche d'air sec de conductivité thermique $\lambda_a = 23\cdot 10^{-3}\ \text{W}\cdot\text{m}^{-1}\cdot\text{K}^{-1}$ et d'épaisseur $e_a = 35\ \text{mm}$.
+
+La pièce est à la température $T_p$ et l'air extérieur à $T_0 = 275\ \text{K}$. Entre la vitre à la température $T_{\text{paroi}}$ et l'air de la pièce à $T_p$, le vecteur densité de flux thermique se met sous la forme de la loi de Newton :
+$$
+\vec{\jmath}_{th} = h\left(T_{\text{paroi}} - T_p\right)\vec{n},
+$$
+où $\vec{n}$ est un vecteur unitaire normal à la paroi, dirigé de la paroi vers le fluide. Les coefficients d'échange entre la vitre et l'air de la pièce, comme celui de l'autre vitre avec l'air extérieur, valent $h = 9{,}3\ \text{W}\cdot\text{m}^{-2}\cdot\text{K}^{-1}$. On néglige la résistance thermique d'échange entre les vitres et l'air sec entre les vitres.
+
+**a.** Justifier le sens du vecteur $\vec{\jmath}_{th}$ dans la loi de Newton.
+
+**b.** Calculer la résistance thermique $R_1$ d'une fenêtre. En déduire celle des quatre fenêtres, $R_4$.
+
+**c.** Calculer littéralement puis numériquement la puissance du radiateur de chauffage de la pièce lorsqu'on maintient une différence de température de $23\ \text{K}$ entre la pièce et l'extérieur.
+
+**4.** On éteint le radiateur alors que la pièce est à la température $T_p(0) = 298\ \text{K}$. L'air de la pièce est de capacité thermique $C$.
+
+**a.** Quel est le système électrocinétique équivalent au problème thermodynamique ? Calculer la température de la pièce $T_p(t)$, en fonction de $R_4$ et $C$.
+
+**b.** La pièce a une hauteur de $3\ \text{m}$ et une surface au sol de $50\ \text{m}^2$. L'air est assimilé à un gaz parfait de masse molaire $\mathcal{M} = 29\ \text{g}\cdot\text{mol}^{-1}$, de rapport $\gamma = 1{,}4$, à la pression atmosphérique $P_0 = 1\ \text{bar}$ quand la température y vaut $T_p(0)$. Calculer littéralement puis numériquement la capacité thermique $C$ à volume constant de l'air contenu dans la pièce.
+
+**c.** Calculer numériquement le temps $\tau$ pour que la pièce refroidisse à $286\ \text{K}$. Commenter.
+
+::: {.content-visible when-meta="solution"}
+
+### Solution
+
+**1.** **a.** $[j_{th}] = \text{W}\cdot\text{m}^{-2}$ et $[\phi] = \text{W}$.
+
+Loi de Fourier : $\vec{\jmath}_{th} = -\lambda\,\overrightarrow{\operatorname{grad}}\,T$, où le signe $-$ traduit que l'énergie diffuse des zones de forte température vers celles de faible température.
+
+**b.** En régime stationnaire, pour une tranche d'épaisseur $\mathrm{d}x$ (sans source et latéralement isolée) :
+$$
+\mathrm{d}U = U(t + \mathrm{d}t) - U(t) = 0 = \phi(x)\,\mathrm{d}t - \phi(x + \mathrm{d}x)\,\mathrm{d}t.
+$$
+Ainsi $\phi$ ne dépend pas de $x$. Alors $\phi = -\lambda\dfrac{\mathrm{d}T}{\mathrm{d}x}S$ s'intègre en $T(x) - T_1 = -\dfrac{\phi}{\lambda S}\,x$. En $x = L$, $T_1 - T_2 = \dfrac{\phi}{\lambda S}L$, donc :
+$$
+T(x) = T_1 + (T_2 - T_1)\,\frac{x}{L}.
+$$
+
+**c.** $T_1 - T_2 = R_{th}\,\phi$, donc $R_{th} = \dfrac{L}{\lambda S}$.
+
+**2.** **a.** Les deux barres sont traversées par le même flux : elles sont en série.
+$$
+R_{th} = R_{th1} + R_{th2} = \frac{L_1}{\lambda_1S} + \frac{L_2}{\lambda_2S}.
+$$
+
+**b.**
+$$
+\left.\begin{aligned}
+T_1 - T_j &= R_{th1}\,\phi \\
+T_j - T_2 &= R_{th2}\,\phi
+\end{aligned}\right\}
+\quad\Rightarrow\quad
+T_j = \frac{R_{th2}T_1 + R_{th1}T_2}{R_{th1} + R_{th2}}.
+$$
+*Attention :* il faut bien se placer en convention récepteur pour écrire les « lois d'Ohm » thermiques.
+
+**3.** **a.** Si $T_{\text{paroi}} > T_p$, l'énergie va de la vitre vers la pièce, donc $\vec{\jmath}_{th}$ est bien porté par $\vec{n}$. Elle va de la pièce vers la vitre si $T_{\text{paroi}} < T_p$, et $\vec{\jmath}_{th}$ est alors bien porté par $-\vec{n}$.
+
+**b.** Il y a 5 éléments en série dans $R_1$ :
+
+- une interface vitre / air de la pièce, de résistance thermique $\dfrac{1}{hS}$, car $\phi = j_{th}S = hS\left(T_{\text{paroi}} - T_p\right) = \dfrac{1}{R}\left(T_{\text{paroi}} - T_p\right)$ ;
+- une 1^re^ vitre, de résistance $\dfrac{e_v}{\lambda_vS}$ ;
+- une couche d'air sec, de résistance $\dfrac{e_a}{\lambda_aS}$ ;
+- une 2^de^ vitre, de résistance $\dfrac{e_v}{\lambda_vS}$ ;
+- une interface vitre / air extérieur, de résistance $\dfrac{1}{hS}$.
+
+Au final :
+$$
+R_1 = \frac{2}{hS} + \frac{2e_v}{\lambda_vS} + \frac{e_a}{\lambda_aS} = 0{,}120 + 0{,}002 + 0{,}845 = 0{,}967\ \text{K}\cdot\text{W}^{-1}.
+$$
+La lame d'air immobile apporte l'essentiel de l'isolation ; les vitres elles-mêmes ne comptent presque pas. Les 4 fenêtres sont en parallèle, donc $R_4 = \dfrac{R_1}{4} = 0{,}242\ \text{K}\cdot\text{W}^{-1}$.
+
+**c.** Le radiateur compense les pertes. En notant $\phi_4$ le flux thermique à travers les 4 fenêtres, $T_p - T_0 = R_4\,\phi_4$. C'est la puissance à fournir par le radiateur (avec $T_p - T_0 = 23\ \text{K}$) :
+$$
+\mathcal{P} = \frac{T_p - T_0}{R_4} = 95\ \text{W}.
+$$
+
+```{=latex}
+\noindent
+\begin{minipage}[t]{0.58\linewidth}
+\vspace{0pt}
+\textbf{4.} \textbf{a.} Le système est électrocinétiquement équivalent à la décharge d'un condensateur $C$ dans la résistance $R_4$ (figure ci-contre). Pour l'air contenu dans la pièce,
+\[
+C\,\frac{\mathrm{d}T_p}{\mathrm{d}t} = -\phi_4 \quad\text{et}\quad T_p(t) - T_0 = R_4\,\phi_4
+\]
+impliquent $R_4C\,\dfrac{\mathrm{d}T_p}{\mathrm{d}t} + T_p(t) = T_0$. Ainsi :
+\[
+T_p(t) = T_0 + \left(T_p(0) - T_0\right)\exp\left(-\frac{t}{R_4C}\right).
+\]
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\linewidth}
+\vspace{0pt}
+\begin{center}
+\begin{circuitikz}[scale=0.8, transform shape, every node/.style={font=\small}]
+  \draw (0,0) to[C, l_=$C$] (0,2.2) to[R, l=$R_4$, i=$\phi_4$] (3,2.2);
+  \draw (0,0) node[ground] {};
+  \draw (3,2.2) -- (3,0) node[ground] {};
+  \draw[->] (-0.9,0.1) -- (-0.9,2.1) node[midway, left] {$T_p(t)$};
+  \draw[->] (3.5,0.1) -- (3.5,2.1) node[midway, right] {$T_0$};
+\end{circuitikz}
+\end{center}
+\end{minipage}
+```
+
+**b.** On évalue $C$ à l'instant initial, où l'on connaît la pression ($V = 150\ \text{m}^3$) :
+$$
+C = nc_{V,m} = \frac{P_0V}{RT_p(0)}\,\frac{R}{\gamma - 1} = \frac{P_0V}{(\gamma - 1)\,T_p(0)} = 1{,}26\cdot 10^5\ \text{J}\cdot\text{K}^{-1}.
+$$
+
+**c.** $T_p(\tau) = 286\ \text{K}$ donne $\tau = R_4C\ln\dfrac{T_p(0) - T_0}{T_p(\tau) - T_0} = R_4C\ln\dfrac{23}{11} = 2{,}24\cdot 10^4\ \text{s}$, soit environ 6 heures et 14 minutes.
+
+Il fait encore $13\ °\text{C}$ au bout de 6 heures d'arrêt du chauffage, alors que la température extérieure est de $2\ °\text{C}$. Sans double vitrage, il ferait beaucoup plus froid dans la pièce. Le modèle surestime toutefois cette durée : il néglige les pertes par les murs, le toit et l'aération, ainsi que la capacité thermique des murs et du mobilier (qui, elle, ralentit le refroidissement).
+
+```{=latex}
+\newpage
+```
+
+:::
+
+
+## Contacts thermiques ($\star\star$)
+
+Lorsqu'on touche deux objets à la même température, l'un en bois, l'autre en métal, celui en métal semble plus froid que celui en bois, malgré leurs températures identiques. L'objet de ce problème est d'étudier ce phénomène.
+
+**A — Régime stationnaire**
+
+On étudie la conduction thermique suivant $\vec{u}_x$, entre deux solides 1 et 2, de même section $S$, portés aux températures extrémales $T_1$ et $T_2$ :
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[scale=0.9, >=Stealth, every node/.style={font=\small}]
+  \fill[gray!45] (-4,0) rectangle (0,2);
+  \draw (0,0) rectangle (3,2);
+  \node at (-2,1.3) {$\lambda_1$};
+  \node at (1.5,1.3) {$\lambda_2$};
+  \node[left] at (-4.1,1) {$T_1$};
+  \node[right] at (3.1,1) {$T_2$};
+  \draw[->] (-4.5,-0.3) -- (3.8,-0.3) node[right] {$x$};
+  \draw (-4,-0.3) circle (2pt) node[below] {$\ell_1$};
+  \draw (0,-0.3) circle (2pt) node[below] {$0$};
+  \draw (3,-0.3) circle (2pt) node[below] {$\ell_2$};
+\end{tikzpicture}
+\end{center}
+```
+
+**1.** Établir le champ de température $T(x)$, $x \in [\ell_1, \ell_2]$.
+
+**2.** Établir la valeur de la température $T_0$ de la jonction, en fonction de $T_1$ et $T_2$.
+
+**3.** Calculer numériquement $T_0$ pour un contact 1/2 métal/peau, puis bois/peau (on prendra $|\ell_1| \approx \ell_2$), où $T_1 = 20\ °\text{C}$, $T_2 = 37\ °\text{C}$ et :
+
+```{=latex}
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+ & métal & corps humain & bois \\ \hline
+$\lambda$ ($\text{W}\cdot\text{m}^{-1}\cdot\text{K}^{-1}$) & $350$ & $6{,}0\cdot 10^{-1}$ & $7{,}5\cdot 10^{-1}$ \\ \hline
+\end{tabular}
+\end{center}
+```
+
+Conclure quant à la sensation de froid.
+
+**B — Régime variable**
+
+Les solides sont maintenant d'extension infinie : 1 va de $-\infty$ à $0$, et 2 de $0$ à $+\infty$. Le contact est encore en $x = 0$. Les solides sont initialement aux températures uniformes $T_1$ et $T_2$.
+
+**4.** Rappeler l'équation de la diffusion thermique.
+
+**5.** On note $D$ le coefficient de diffusivité thermique. Montrer que la fonction
+$$
+f(x,t) = \frac{2}{\sqrt{\pi}}\int_0^{x/(2\sqrt{Dt})}\exp\left(-u^2\right)\mathrm{d}u
+$$
+est solution de l'équation précédente. On cherche une solution en $T_1(x,t) = a_1 + b_1f(x,t)$, de même pour 2. On précise :
+$$
+f(0,t) = 0 \qquad\text{et}\qquad \lim_{x\to\pm\infty}f(x,t) = \pm 1.
+$$
+
+**6.** Sur quelle distance, en ordre de grandeur, la diffusion thermique a-t-elle modifié la répartition de température au bout d'une durée $\tau$ ? On répondra en fonction de $D$. Que valent alors $\displaystyle\lim_{x\to-\infty}T_1(x,t)$ et $\displaystyle\lim_{x\to+\infty}T_2(x,t)$ ?
+
+**7.** Établir 4 équations portant sur $a_1$, $a_2$, $b_1$ et $b_2$.
+
+**8.** Établir l'expression de la température de jonction $T_0$, en fonction de $T_1$, $T_2$, $E_1 = \sqrt{\rho_1c_1\lambda_1}$ et $E_2 = \sqrt{\rho_2c_2\lambda_2}$. Application pour un contact 1/2 métal/peau, puis bois/peau, où :
+$$
+E_{\text{métal}} = 14\cdot 10^3\ \text{USI} \qquad E_{\text{peau}} = 1{,}8\cdot 10^3\ \text{USI} \qquad E_{\text{bois}} = 0{,}4\cdot 10^3\ \text{USI}.
+$$
+
+**9.** Quel modèle vous paraît le plus adapté pour répondre à la question posée en introduction ? Celui du A ou du B ?
+
+::: {.content-visible when-meta="solution"}
+
+### Solution
+
+**A — Régime stationnaire**
+
+**1.** En régime stationnaire, l'équation de la diffusion thermique s'écrit $\rho_1c_1\dfrac{\partial T_1}{\partial t} = \lambda_1\dfrac{\partial^2T_1}{\partial x^2} = 0$, donc $T_1(x) = a_1x + b_1$. De même, $T_2(x) = a_2x + b_2$.
+
+Les conditions aux limites imposent :
+
+- $T_1(\ell_1) = T_1 \quad\Rightarrow\quad a_1\ell_1 + b_1 = T_1$ $\quad(1)$ ;
+- $T_2(\ell_2) = T_2 \quad\Rightarrow\quad a_2\ell_2 + b_2 = T_2$ $\quad(2)$ ;
+- continuité de la température : $T_1(0) = T_2(0) = T_0 \quad\Rightarrow\quad b_1 = b_2 = T_0$ ;
+- continuité du flux : $\varphi_1(0) = \varphi_2(0) \quad\Rightarrow\quad \lambda_1a_1 = \lambda_2a_2$.
+
+Et $(1) - (2) \Rightarrow a_1\ell_1 - a_2\ell_2 = T_1 - T_2 = a_1\left(\ell_1 - \ell_2\dfrac{\lambda_1}{\lambda_2}\right)$, d'où :
+$$
+a_1 = (T_1 - T_2)\,\frac{\lambda_2}{\lambda_2\ell_1 - \lambda_1\ell_2}, \qquad a_2 = (T_1 - T_2)\,\frac{\lambda_1}{\lambda_2\ell_1 - \lambda_1\ell_2}, \qquad b_1 = b_2 = \frac{T_2\lambda_2\ell_1 - T_1\lambda_1\ell_2}{\lambda_2\ell_1 - \lambda_1\ell_2}.
+$$
+Finalement :
+$$
+T_1(x) = (T_1 - T_2)\,\frac{\lambda_2x}{\lambda_2\ell_1 - \lambda_1\ell_2} + \frac{T_2\lambda_2\ell_1 - T_1\lambda_1\ell_2}{\lambda_2\ell_1 - \lambda_1\ell_2}, \qquad
+T_2(x) = (T_1 - T_2)\,\frac{\lambda_1x}{\lambda_2\ell_1 - \lambda_1\ell_2} + \frac{T_2\lambda_2\ell_1 - T_1\lambda_1\ell_2}{\lambda_2\ell_1 - \lambda_1\ell_2}.
+$$
+*Attention :* $\ell_1 < 0$.
+
+**2.** $T_0 = \dfrac{T_2\lambda_2\ell_1 - T_1\lambda_1\ell_2}{\lambda_2\ell_1 - \lambda_1\ell_2}$.
+
+*Méthode alternative plus rapide :*
+
+- on n'utilise pas la conservation du flux à la première question : $T_1(x) = (T_1 - T_0)\dfrac{x}{\ell_1} + T_0$ et $T_2(x) = (T_2 - T_0)\dfrac{x}{\ell_2} + T_0$ ;
+- on écrit $\varphi_1(0) = \varphi_2(0)$ lors de la deuxième question : $\lambda_1\dfrac{T_1 - T_0}{\ell_1} = \lambda_2\dfrac{T_2 - T_0}{\ell_2}$.
+
+```{=latex}
+\noindent
+\begin{minipage}[t]{0.42\linewidth}
+\vspace{0pt}
+\textit{Méthode encore plus rapide,} avec les résistances thermiques $R_1 = \dfrac{-\ell_1}{\lambda_1S}$ (car $\ell_1 < 0$) et $R_2 = \dfrac{\ell_2}{\lambda_2S}$ : en éliminant $\varphi$ dans $T_1 - T_0 = R_1\varphi$ et $T_0 - T_2 = R_2\varphi$,
+\[
+T_0 = \frac{\dfrac{T_1}{R_1} + \dfrac{T_2}{R_2}}{\dfrac{1}{R_1} + \dfrac{1}{R_2}}.
+\]
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.54\linewidth}
+\vspace{0pt}
+\begin{center}
+\begin{circuitikz}[scale=0.8, transform shape, every node/.style={font=\small}]
+  \draw (0,2) to[R, l=$R_1$, i=$\varphi$] (3,2) to[R, l=$R_2$] (6,2);
+  \draw[->] (0,0.1) -- (0,1.9) node[midway, left] {$T_1$};
+  \draw[->] (3,0.1) -- (3,1.9) node[midway, right] {$T_0$};
+  \draw[->] (6,0.1) -- (6,1.9) node[midway, right] {$T_2$};
+  \draw (0,0) node[ground] {} (3,0) node[ground] {} (6,0) node[ground] {};
+\end{circuitikz}
+\end{center}
+\end{minipage}
+```
+
+**3.** Avec $|\ell_1| \approx \ell_2$ :
+$$
+T_0 = \frac{T_1\lambda_1 + T_2\lambda_2}{\lambda_1 + \lambda_2} = 20\ °\text{C} \ (\text{contact métal/peau}), \qquad T_0 = 27{,}5\ °\text{C} \ (\text{contact bois/peau}).
+$$
+Le bois paraît plus chaud que le métal. Le métal, bien plus conducteur que le bois, nous prélève plus facilement notre énergie thermique : la surface de la peau est ramenée presque à la température de l'objet, d'où l'impression de « fraîcheur » relative au toucher.
+
+**B — Régime variable**
+
+**4.** $\dfrac{\partial T}{\partial t} = D\,\dfrac{\partial^2T}{\partial x^2}$, avec $D = \dfrac{\lambda}{\rho c}$.
+
+**5.** Soit $G$ une primitive de $g : u \mapsto e^{-u^2}$. Alors $f(x,t) = \dfrac{2}{\sqrt{\pi}}\left[G\left(\dfrac{x}{2\sqrt{Dt}}\right) - G(0)\right]$. Ainsi :
+$$
+\begin{aligned}
+\frac{\partial f}{\partial t} &= \frac{2}{\sqrt{\pi}}\,\frac{\partial}{\partial t}\left(\frac{x}{2\sqrt{Dt}}\right)g\left(\frac{x}{2\sqrt{Dt}}\right) = -\frac{2}{\sqrt{\pi}}\,\frac{x}{4\sqrt{D}\,t^{3/2}}\exp\left(-\frac{x^2}{4Dt}\right) = -\frac{x}{2\sqrt{\pi D}\,t^{3/2}}\exp\left(-\frac{x^2}{4Dt}\right), \\
+\frac{\partial f}{\partial x} &= \frac{2}{\sqrt{\pi}}\,\frac{1}{2\sqrt{Dt}}\exp\left(-\frac{x^2}{4Dt}\right), \\
+\frac{\partial^2f}{\partial x^2} &= \frac{2}{\sqrt{\pi}}\,\frac{1}{2\sqrt{Dt}}\,\frac{-2x}{4Dt}\exp\left(-\frac{x^2}{4Dt}\right) = -\frac{x}{2D\sqrt{\pi D}\,t^{3/2}}\exp\left(-\frac{x^2}{4Dt}\right).
+\end{aligned}
+$$
+On a bien $\dfrac{\partial f}{\partial t} = D\,\dfrac{\partial^2f}{\partial x^2}$.
+
+**6.** $\dfrac{\partial T}{\partial t} = D\dfrac{\partial^2T}{\partial x^2}$ s'écrit en ordre de grandeur $\dfrac{T}{\tau} \sim D\dfrac{T}{L^2}$, donc $L \sim \sqrt{D\tau}$.
+
+Sur une durée finie ($\tau < \infty$), la diffusion ne change donc pas la température à l'infini. Ainsi $\displaystyle\lim_{x\to-\infty}T_1(x,t) = T_1$ et $\displaystyle\lim_{x\to+\infty}T_2(x,t) = T_2$.
+
+**7.** Les conditions aux limites imposent :
+
+- $\displaystyle\lim_{x\to-\infty}T_1(x,t) = T_1 = a_1 - b_1$ ;
+- $\displaystyle\lim_{x\to+\infty}T_2(x,t) = T_2 = a_2 + b_2$ ;
+- $T_1(0,t) = T_2(0,t) = T_0 \quad\Rightarrow\quad a_1 = a_2 = T_0$ ;
+- $\varphi_1(0,t) = \varphi_2(0,t) \quad\Rightarrow\quad \lambda_1b_1\dfrac{\partial f_1}{\partial x}(0,t) = \lambda_2b_2\dfrac{\partial f_2}{\partial x}(0,t)$, c'est-à-dire $\dfrac{\lambda_1b_1}{\sqrt{D_1}} = \dfrac{\lambda_2b_2}{\sqrt{D_2}}$, donc $b_1E_1 = b_2E_2$ (car $\lambda/\sqrt{D} = \sqrt{\rho c\lambda} = E$).
+
+**8.** $T_2 - T_1 = b_2 + b_1 = b_1\left(\dfrac{E_1}{E_2} + 1\right) \quad\Rightarrow\quad b_1 = (T_2 - T_1)\,\dfrac{E_2}{E_1 + E_2}$, puis
+$$
+T_0 = T_1 + b_1 = \frac{T_1E_1 + T_2E_2}{E_1 + E_2} = 22\ °\text{C} \ (\text{contact métal/peau}), \qquad 34\ °\text{C} \ (\text{contact bois/peau}).
+$$
+La température de contact est indépendante du temps. Le bois paraît plus chaud que le métal. $E = \sqrt{\rho c\lambda}$ s'appelle l'**effusivité** thermique : c'est elle, et non la seule conductivité, qui fixe la sensation de chaud ou de froid au toucher.
+
+**9.** Le modèle A est en régime forcé continu, obtenu au bout d'un temps « très long » pour arriver à l'équilibre thermique entre les deux corps. L'expérience du toucher d'un objet est trop rapide pour arriver à cet équilibre : le modèle du B est alors mieux adapté.
+
+Toutefois, les corps ont une extension spatiale infinie dans ce modèle, ce qui est faux dans l'expérience. Mais pendant la durée $T_{xp}$ de l'expérience de toucher, la diffusion thermique ne se fait sentir que sur une distance d'environ $\sqrt{DT_{xp}}$, qui n'est pas infinie. Le modèle B reste adapté tant que l'épaisseur des corps reste largement supérieure à $\sqrt{DT_{xp}}$ (environ $0{,}5\ \text{mm}$ dans la peau en une seconde).
+
+```{=latex}
+\newpage
+```
+
+:::
+
+
+## Stockage des déchets radioactifs (d'après Centrale) ($\star$)
+
+```{=latex}
+\noindent
+\begin{minipage}[t]{0.6\linewidth}
+\vspace{0pt}
+On étudie de manière extrêmement simplifiée le stockage géologique des déchets radioactifs français, sous une couche argileuse d'épaisseur $L = 50\ \text{m}$.
+
+\medskip
+Du fait de la radioactivité des produits de fission, les déchets sont exothermiques. Ils sont vitrifiés dans des colis qui dégagent une puissance initiale $p_0 = 1\ \text{kW}$, décroissante dans le temps. $N$ colis sont entreposés à $50\ \text{m}$ sous la surface. Ils sont uniformément répartis sur une surface $S$.
+
+\medskip
+La température dans l'argile est notée $T(z)$. L'argile a une masse volumique $\rho$, une conductivité thermique $\lambda = 1{,}5$ SI, une capacité thermique massique $c$ et une diffusivité thermique $D$, toutes uniformes. La température en surface ($z = 0$) sera prise à $T_0 = 15\ °\text{C}$.
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.36\linewidth}
+\vspace{0pt}
+\begin{center}
+\begin{tikzpicture}[scale=0.8, >=Stealth, every node/.style={font=\small}]
+  \fill[gray!45] (0,0) rectangle (3,-3);
+  \fill[gray!45] (0,-3.9) rectangle (3,-5);
+  \node[white] at (1.5,-1.5) {argile};
+  \draw[->] (-0.3,-5.2) -- (-0.3,0.9) node[above] {$z$};
+  \node[left] at (-0.3,0) {$0$};
+  \node[left] at (-0.3,-3) {$-L$};
+  \node at (1.5,0.35) {surface};
+  \foreach \x in {0.5,1.5,2.5} \fill[black] (\x-0.12,-3.57) rectangle (\x+0.12,-3.33);
+  \node[right] at (3,-3.45) {déchets};
+\end{tikzpicture}
+\end{center}
+\end{minipage}
+```
+
+**1.** Établir « l'équation de la chaleur » vérifiée par $T(z,t)$. La simplifier dans le cas stationnaire.
+
+**2.** Quelles sont les unités de $\rho$, $\lambda$, $c$ et $D$ ?
+
+**3.** Calculer $T(z)$ (attention : l'argile est présente au-dessus, mais aussi en dessous des déchets). Que vaut $T(-L)$ ?
+
+**4.** La température dans l'argile ne doit pas dépasser $T_{\max}$, afin que ses propriétés de confinement ne soient pas dégradées. Le stock total de déchets français représente $N = 36\,000$ colis. Estimer la surface $S$ nécessaire à leur enfouissement si $T_{\max} = 100\ °\text{C}$.
+
+**5.** Modéliser électrocinétiquement la situation avec un générateur de courant $I_0$ et une résistance $R$. Préciser les valeurs de $I_0$ et de $R$, et retrouver $T(-L)$.
+
+**6.** On envisage d'attendre 60 ans avant d'enfouir les déchets, pendant lesquels ils sont entreposés en surface. Pourquoi ?
+
+::: {.content-visible when-meta="solution"}
+
+### Solution
+
+**1.** La température ne dépend que de $z$ et de $t$, et le vecteur densité de flux thermique est vertical : $\vec{\jmath}_{th} = j(z,t)\,\vec{u}_z$. Il n'y a pas de source dans l'argile entre les colis et la surface.
+
+*Système :* une tranche d'argile de section $S$, comprise entre les cotes $z$ et $z + \mathrm{d}z$, de masse $\mathrm{d}m = \rho S\,\mathrm{d}z$.
+
+*Premier principe entre $t$ et $t + \mathrm{d}t$ :* la tranche est une phase condensée indéformable, donc $\delta W = 0$ et
+$$
+\mathrm{d}U = \delta Q.
+$$
+
+- *Variation d'énergie interne :* $\mathrm{d}U = \rho S\,\mathrm{d}z\,c\left(T(z,t + \mathrm{d}t) - T(z,t)\right) = \rho cS\,\mathrm{d}z\,\dfrac{\partial T}{\partial t}\,\mathrm{d}t$.
+- *Transfert thermique reçu :* la tranche reçoit $j(z,t)\,S\,\mathrm{d}t$ par sa face inférieure (en $z$) et perd $j(z + \mathrm{d}z,t)\,S\,\mathrm{d}t$ par sa face supérieure (en $z + \mathrm{d}z$) :
+$$
+\delta Q = \left(j(z,t) - j(z + \mathrm{d}z,t)\right)S\,\mathrm{d}t = -\frac{\partial j}{\partial z}\,S\,\mathrm{d}z\,\mathrm{d}t.
+$$
+
+On en déduit l'équation locale de conservation de l'énergie :
+$$
+\rho c\,\frac{\partial T}{\partial t} = -\frac{\partial j}{\partial z}.
+$$
+*Loi de Fourier :* $j = -\lambda\,\dfrac{\partial T}{\partial z}$. Avec $\lambda$ uniforme, on obtient l'équation de la chaleur :
+$$
+\frac{\partial T}{\partial t} = D\,\frac{\partial^2T}{\partial z^2}, \qquad D = \frac{\lambda}{\rho c}.
+$$
+*Régime stationnaire :* $\dfrac{\partial T}{\partial t} = 0$, d'où $\dfrac{\mathrm{d}^2T}{\mathrm{d}z^2} = 0$. Le flux $j$ est alors uniforme : la puissance thermique se conserve à travers l'argile.
+
+**2.** $[\rho] = \text{kg}\cdot\text{m}^{-3}$, $[\lambda] = \text{W}\cdot\text{m}^{-1}\cdot\text{K}^{-1}$, $[c] = \text{J}\cdot\text{kg}^{-1}\cdot\text{K}^{-1}$ et $[D] = \text{m}^2\cdot\text{s}^{-1}$.
+
+**3.** On a immédiatement $T(z) = az + b$ entre la surface et les colis. La condition aux limites en $z = 0$ est $T(0) = T_0 = b$.
+
+De plus, on admet que la moitié de la puissance dégagée par les colis monte à la surface par diffusion thermique, et que l'autre moitié descend dans l'argile située en dessous (situation symétrique de part et d'autre des colis) :
+$$
+\varphi(-L) = j_{th}(-L)\,S = -\lambda\frac{\mathrm{d}T}{\mathrm{d}z}(-L)\,S = \frac{Np_0}{2}
+\quad\Rightarrow\quad
+\frac{\mathrm{d}T}{\mathrm{d}z} = -\frac{Np_0}{2\lambda S} = a.
+$$
+Finalement :
+$$
+T(z) = -\frac{Np_0}{2\lambda S}\,z + T_0, \qquad T(-L) = T_0 + \frac{Np_0L}{2\lambda S}.
+$$
+
+**4.** $T(-L) \leqslant T_{\max} \quad\Rightarrow\quad S \geqslant \dfrac{Np_0L}{2\lambda\left(T_{\max} - T_0\right)} = 7{,}1\cdot 10^6\ \text{m}^2 = 7{,}1\ \text{km}^2$.
+
+```{=latex}
+\noindent
+\begin{minipage}[t]{0.5\linewidth}
+\vspace{0pt}
+\textbf{5.} Les déchets imposent un certain flux thermique : ils sont donc équivalents à une source de courant $I_0 = \dfrac{Np_0}{2}$ (rappel : seule la moitié de la puissance dégagée par les déchets remonte vers la surface). L'argile au-dessus des colis est une résistance $R = \dfrac{L}{\lambda S}$, et la surface, à $T_0$, joue le rôle de la masse (figure ci-contre). Alors $T(-L) - T_0 = R\varphi = RI_0$, donc
+\[
+T(-L) = T_0 + \frac{LNp_0}{2\lambda S}.
+\]
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.46\linewidth}
+\vspace{0pt}
+\begin{center}
+\begin{circuitikz}[scale=0.8, transform shape, every node/.style={font=\small}]
+  \draw (0,0) to[I, l={$I_0 = \frac{Np_0}{2}$}] (0,2.4) -- (1.5,2.4) to[R, l={$R = \frac{L}{\lambda S}$}, i=$\varphi$] (4.5,2.4) -- (4.5,0);
+  \draw (0,0) node[ground] {};
+  \draw (4.5,0) node[ground] {};
+  \draw[->] (1.5,0.1) -- (1.5,2.3) node[midway, right] {$T(-L)$};
+  \draw (1.5,0) node[ground] {};
+  \node[right] at (4.6,1.2) {$T(0)$};
+\end{circuitikz}
+\end{center}
+\end{minipage}
+```
+
+**6.** La puissance $p_0$ dégagée par chaque colis diminue avec le temps (décroissance radioactive des produits de fission, dont les principaux, césium 137 et strontium 90, ont des périodes d'environ 30 ans). Après 60 ans d'entreposage, la puissance est environ quatre fois plus faible : la surface $S$ nécessaire à l'enfouissement l'est aussi.
+
+```{=latex}
+\newpage
+```
+
+:::
+
+## Four à micro-ondes (d'après Mines) ($\star\star$)
+
+```{=latex}
+\noindent
+\begin{minipage}[t]{0.58\linewidth}
+\vspace{0pt}
+De la nourriture, de conductivité thermique $\lambda$, de capacité thermique massique $c$ et de masse volumique $\rho$, est placée dans le four. La nourriture est parallélépipédique, d'aire $S$ et d'épaisseur $2e$, suffisamment faible pour qu'on puisse admettre que le problème reste unidimensionnel. Le champ électrique du four est le même en tout point : le chauffage de la nourriture est uniforme en volume. On note $P$ la puissance \textbf{totale} fournie à toute la nourriture.
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.38\linewidth}
+\vspace{0pt}
+\begin{center}
+\begin{tikzpicture}[scale=0.8, >=Stealth, every node/.style={font=\small}]
+  \fill[gray!40] (-1,-1.3) rectangle (1,1.3);
+  \node at (0,0.5) {nourriture};
+  \draw[->] (-2.6,0) -- (2.8,0) node[right] {$x$};
+  \draw (0,0.1) -- (0,-0.1) node[below] {$0$};
+  \draw (-1.8,0.6) circle (0.32) node {$T_0$};
+  \draw (1.8,0.6) circle (0.32) node {$T_0$};
+  \draw (-1,1.8) -- (2.3,1.8) node[right] {$T_s(t)$};
+  \draw[->] (-1,1.8) -- (-1,1.35);
+  \draw[->] (1,1.8) -- (1,1.35);
+  \draw[<->] (-1,-1.6) -- (1,-1.6) node[midway, below] {$2e$};
+\end{tikzpicture}
+\end{center}
+\end{minipage}
+```
+
+La température du milieu extérieur, $T_0$, est constante. La température d'interface est notée $T_s(t) = T(-e,t) = T(e,t)$. Les échanges thermiques au niveau des interfaces sont modélisés par la loi de Newton. La puissance sortant latéralement de la nourriture fait intervenir le coefficient d'échange $g$ :
+$$
+\Phi_S = gS\left(T_s(t) - T_0\right).
+$$
+
+**1.** Établir l'équation aux dérivées partielles relative à $T(x,t)$ dans la nourriture. Donner l'expression des vecteurs densité de flux thermique $\vec{\jmath}_{th}(-e,t)$ et $\vec{\jmath}_{th}(e,t)$, en fonction de $g$, $T_s(t)$ et $T_0$.
+
+**2.** Déterminer l'expression et tracer l'allure de $T_p(x)$, profil de température en régime permanent, en fonction de $T_p(e)$, $x$ et des paramètres pertinents du modèle. Établir les relations :
+$$
+T_p(0) = T_0 + \frac{P}{2Sg}\left(1 + \frac{ge}{2\lambda}\right) = T_p(e) + \frac{Pe}{4S\lambda}.
+$$
+
+**3.** La température initiale est $T_0$, en tout point de la nourriture. On cherche les conditions sous lesquelles l'équation aux dérivées partielles établie au 1 admet une solution de la forme :
+$$
+T(x,t) = T_0 + \left(T_p(x) - T_0\right)\times\left(1 - f(t)\right).
+$$
+Déterminer *a priori* $f(0)$ et $\displaystyle\lim_{t\to\infty}f(t)$.
+
+**4.** Montrer qu'une telle solution est possible et acceptable si $ge \ll 2\lambda$. Quelle est la constante de temps $\tau_s$ de la fonction $f$ ainsi trouvée ?
+
+*Suggestion :* la forme donnée dans la question 3, insérée dans l'équation aux dérivées partielles de la question 1, conduit pour $f$ à l'équation différentielle $f'(t) + \phi(x)f(t) = 0$, qui n'a physiquement de sens que si $\phi(x)$ est une constante.
+
+**5.** Valider l'hypothèse précédente et calculer $\tau_s$ et $T_p(0)$ pour :
+$$
+\begin{aligned}
+&\rho c = 4\cdot 10^6\ \text{J}\cdot\text{m}^{-3}\cdot\text{K}^{-1} &\quad &T_0 = 293\ \text{K} &\quad &S = 10^{-2}\ \text{m}^2 &\quad &g = 10\ \text{W}\cdot\text{K}^{-1}\cdot\text{m}^{-2} \\
+&\lambda = 0{,}5\ \text{W}\cdot\text{m}^{-1}\cdot\text{K}^{-1} &\quad &P = 500\ \text{W} &\quad &e = 5\cdot 10^{-3}\ \text{m} & &
+\end{aligned}
+$$
+
+**6.** Calculer numériquement la date $\tau_e$ d'apparition des bulles de vapeur d'eau dans la nourriture. Conclure.
+
+::: {.content-visible when-meta="solution"}
+
+### Solution
+
+**1.** Appliquons le premier principe à une tranche d'épaisseur $\mathrm{d}x$, avec $u(x,t)$ l'énergie interne massique :
+$$
+\mathrm{d}U = U(t + \mathrm{d}t) - U(t) = \rho S\,\mathrm{d}x\left(u(x,t + \mathrm{d}t) - u(x,t)\right) = \rho S\,\mathrm{d}x\,\frac{\partial u}{\partial t}\,\mathrm{d}t = \rho S\,\mathrm{d}x\,c\,\frac{\partial T}{\partial t}\,\mathrm{d}t.
+$$
+Comme $\mathrm{d}U = \delta W + \delta Q = \delta Q$ (système indéformable), et que la tranche reçoit la fraction $\dfrac{S\,\mathrm{d}x}{2eS}$ de la puissance $P$ :
+$$
+\mathrm{d}U = \left(j_{th}(x,t)S - j_{th}(x + \mathrm{d}x,t)S + \frac{P}{2eS}\,S\,\mathrm{d}x\right)\mathrm{d}t = \left(-\frac{\partial j_{th}}{\partial x}S\,\mathrm{d}x + P\,\frac{\mathrm{d}x}{2e}\right)\mathrm{d}t.
+$$
+Comme $j_{th}(x,t) = -\lambda\dfrac{\partial T}{\partial x}$ :
+$$
+\frac{\partial T}{\partial t} = \frac{\lambda}{\rho c}\,\frac{\partial^2T}{\partial x^2} + \frac{P}{2eS\rho c}.
+$$
+Continuité du flux thermique en $x = \pm e$ :
+$$
+\vec{\jmath}_{th}(e,t) = -\vec{\jmath}_{th}(-e,t) = g\left(T_s(t) - T_0\right)\vec{u}_x.
+$$
+On vérifie bien que, si $T_s(t) > T_0$, le flux d'énergie est dirigé selon $+\vec{u}_x$ en $x = e$ et selon $-\vec{u}_x$ en $x = -e$ : vers l'extérieur.
+
+```{=latex}
+\noindent
+\begin{minipage}[t]{0.56\linewidth}
+\vspace{0pt}
+\textbf{2.} En régime indépendant du temps, $\dfrac{\mathrm{d}^2T}{\mathrm{d}x^2} = -\dfrac{P}{2eS\lambda}$, donc $\dfrac{\mathrm{d}T}{\mathrm{d}x} = -\dfrac{P}{2eS\lambda}x + c_1$.
+
+\medskip
+Or $j_{th}(e) = -j_{th}(-e)$, donc $\dfrac{P}{2eS\lambda}e - c_1 = \dfrac{P}{2eS\lambda}e + c_1$, et ainsi $c_1 = 0$. Le système physique est symétrique par rapport au plan $x = 0$ : $T_p(x)$ ne peut pas contenir de terme impair en $x$.
+
+\medskip
+Puis $T_p(x) = -\dfrac{P}{4eS\lambda}x^2 + c_2$ et $T_p(e) = -\dfrac{P}{4eS\lambda}e^2 + c_2$. Finalement :
+\[
+T_p(x) = T_p(e) + \frac{P}{4eS\lambda}\left(e^2 - x^2\right).
+\]
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.4\linewidth}
+\vspace{0pt}
+\begin{center}
+\begin{tikzpicture}[xscale=1.2, yscale=1.0, >=Stealth, every node/.style={font=\small}]
+  \draw[->] (-1.9,0) -- (2,0) node[right] {$x$};
+  \draw[->] (0,0) -- (0,2.9) node[above] {$T_p(x)$};
+  \draw[very thick, domain=-1.4:1.4, samples=50] plot (\x, {0.8 + 1.6*(1 - \x*\x/1.96)});
+  \draw[dashed] (-1.4,0) node[below] {$-e$} -- (-1.4,0.8) -- (1.4,0.8) -- (1.4,0) node[below] {$e$};
+  \node[below right] at (0.05,0.8) {\scriptsize $T_p(\pm e)$};
+  \draw[<->] (1.65,0.8) -- (1.65,2.4) node[midway, right] {$\frac{Pe}{4S\lambda}$};
+\end{tikzpicture}
+\end{center}
+\end{minipage}
+```
+
+On a immédiatement $T_p(0) = T_p(e) + \dfrac{Pe}{4S\lambda}$.
+
+La température de l'interface est continue, $T_s = T_p(e)$, et la moitié de la puissance sort par chaque face : $j_{th}(e) = \dfrac{P}{2S} = g\left(T_p(e) - T_0\right)$. Donc $T_p(e) = T_0 + \dfrac{P}{2Sg}$ et
+$$
+T_p(0) = T_0 + \frac{P}{2Sg}\left(1 + \frac{ge}{2\lambda}\right).
+$$
+
+**3.** $T(x,0) = T_0 = T_0 + \left(T_p(x) - T_0\right)\left(1 - f(0)\right)$, donc $f(0) = 1$.
+
+$T(x,\infty) = T_p(x) = T_0 + \left(T_p(x) - T_0\right)\left(1 - f(\infty)\right)$, donc $f(\infty) = 0$.
+
+**4.** $\dfrac{\partial T}{\partial t} = -\left[T_p(x) - T_0\right]f'(t)$ et $\dfrac{\partial^2T}{\partial x^2} = \left(1 - f(t)\right)\dfrac{\mathrm{d}^2T_p}{\mathrm{d}x^2} = \left(f(t) - 1\right)\dfrac{P}{2eS\lambda}$. L'équation de la diffusion devient :
+$$
+f'(t) + \underbrace{\frac{P}{2eS\rho c\left[T_p(x) - T_0\right]}}_{\phi(x)}f(t) = 0,
+$$
+où
+$$
+\frac{1}{\phi(x)} = \frac{2eS\rho c}{P}\left(\frac{P}{2Sg} + \frac{P}{4eS\lambda}\left(e^2 - x^2\right)\right) = \frac{2eS\rho c}{P}\,\frac{P}{2Sg}\left(1 + \frac{g}{2e\lambda}\left(e^2 - x^2\right)\right) = \frac{e\rho c}{g}\left(1 + \frac{ge}{2\lambda}\left(1 - \frac{x^2}{e^2}\right)\right).
+$$
+$\phi(x)$ ne dépend pas de $x$ dès que $\dfrac{ge}{2\lambda} \ll 1$, c'est-à-dire $ge \ll 2\lambda$.
+
+*Attention :* on ne peut pas conclure dès la deuxième ligne par un « $g \ll 2e\lambda$ », car $g$ et $2e\lambda$ ne sont pas homogènes. Il faut la troisième ligne pour n'avoir que des termes adimensionnés.
+
+Alors $f'(t) + \dfrac{g}{e\rho c}f(t) = 0$, dont la solution est
+$$
+f(t) = f(0)\exp\left(-\frac{t}{\tau_s}\right) = \exp\left(-\frac{t}{\tau_s}\right), \qquad \tau_s = \frac{e\rho c}{g}.
+$$
+
+**5.** $\dfrac{ge}{2\lambda} = 0{,}05$, soit $ge = \dfrac{2\lambda}{20}$ : l'hypothèse est vérifiée. Puis $\tau_s = 2\cdot 10^3\ \text{s} \approx 33\ \text{min}$ et
+$$
+T_p(0) = T_0 + \frac{P}{2Sg}\left(1 + \frac{ge}{2\lambda}\right) = 293 + 2500\times 1{,}05 \approx 2{,}9\cdot 10^3\ \text{K}.
+$$
+La température au centre de la nourriture serait très élevée ! En réalité, l'eau contenue dans la nourriture se vaporise bien avant.
+
+**6.** D'après la solution du 3 et l'hypothèse précédente, la température au centre de la nourriture est donnée par
+$$
+T(0,t) = T_0 + \frac{P}{2Sg}\left(1 + \frac{ge}{2\lambda}\right)\left(1 - \exp\left(-\frac{t}{\tau_s}\right)\right).
+$$
+Les premières bulles de vapeur apparaissent au centre, le point le plus chaud, pour $T(0,\tau_e) = 373\ \text{K}$, soit $\tau_e \approx 62\ \text{s}$ (et $65\ \text{s}$ pour que la surface atteigne $100\ °\text{C}$). Il suffit d'attendre environ une minute pour réchauffer la nourriture. On a alors $\tau_e \ll \tau_s$ : le régime permanent n'est jamais atteint, et la température croît quasi linéairement, avec une pente $\simeq P/(2eS\rho c)$.
+
+```{=latex}
+\newpage
+```
+
+:::
+
+## Stockage d'azote liquide (d'après ENSAM) ($\star$)
+
+```{=latex}
+\noindent
+\begin{minipage}[t]{0.6\linewidth}
+\vspace{0pt}
+Une fois produit à basse température, l'azote liquide doit être conservé à l'abri de la chaleur. Il est conservé dans un récipient isotherme en forme de ballon sphérique, de rayon $R = 10\ \text{cm}$. Le ballon est entouré d'une couche de polystyrène d'épaisseur $e = 5\ \text{cm}$ et de conductivité thermique $\lambda = 3{,}5\cdot 10^{-2}$ USI. La température de l'azote est $T_{\text{N}_2} = 77\ \text{K}$ et la température extérieure vaut $T_{\text{ext}} = 300\ \text{K}$.
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.36\linewidth}
+\vspace{0pt}
+\begin{center}
+\begin{tikzpicture}[scale=0.8, >=Stealth, every node/.style={font=\small}]
+  \fill[gray!40] (0,0) circle (2);
+  \fill[white] (0,0) circle (1.3);
+  \draw (0,0) circle (2);
+  \draw (0,0) circle (1.3);
+  \node at (-0.4,0.55) {N$_2$};
+  \draw[->] (0,0) -- (-35:1.3);
+  \node at (0.25,-0.6) {$R$};
+  \draw[->] (0,0) -- (0:2);
+  \node[above] at (1.65,0) {$R + e$};
+  \node at (0,2.3) {polystyrène};
+  \node at (-1.9,-2.0) {$T_{\text{ext}}$};
+\end{tikzpicture}
+\end{center}
+\end{minipage}
+```
+
+Le récipient est ouvert sur l'extérieur par l'intermédiaire d'un tube de décompression très étroit, non représenté. La masse volumique de l'azote liquide est $\rho_{\text{N}_2} = 808\ \text{kg}\cdot\text{m}^{-3}$.
+
+**1.** Quelles sont les unités de $\lambda$ ?
+
+**2.** Établir l'équation de la diffusion thermique dans le polystyrène.
+
+**3.** Calculer la masse d'azote $m$ contenue dans le récipient. Application numérique.
+
+Dans les questions 4 à 7, la température de la surface extérieure du polystyrène sera prise égale à $T_{\text{ext}}$.
+
+**4.** Déterminer la répartition de température en régime permanent dans l'enveloppe de polystyrène.
+
+**5.** Exprimer le flux thermique $\varphi_1$ à travers le polystyrène. Dans quel sens ce flux est-il dirigé ? Calculer la résistance thermique $R_{th}$ de l'enveloppe en polystyrène.
+
+**6.** Exprimer la masse d'azote $\dfrac{\mathrm{d}m}{\mathrm{d}t}$ qui s'évapore par unité de temps en fonction de $\lambda$, $R$, $e$, $T_{\text{ext}}$, $T_{\text{N}_2}$ et $L_V$, enthalpie massique de vaporisation de l'azote à $77\ \text{K}$.
+
+**7.** Calculer $\varphi_1$ et $\dfrac{\mathrm{d}m}{\mathrm{d}t}$ en $\text{g}\cdot\text{h}^{-1}$, sachant que $L_V = 200\ \text{J}\cdot\text{g}^{-1}$.
+
+**8.** Dans toute la suite, on modélise plus finement les échanges thermiques entre le polystyrène et l'air extérieur. La surface extérieure de la couche isolante (interface air-polystyrène en $r = R + e$) n'est pas à la température $T_{\text{ext}}$, mais à une température $T_S$ inférieure. Elle reçoit alors, de la part de l'air extérieur, un flux thermique par unité de surface donné par la loi de Newton :
+$$
+j_e = h\left(T_{\text{ext}} - T_S\right) \qquad\text{où}\qquad h = 10\ \text{USI}.
+$$
+Quelles sont les unités de $h$ ?
+
+**9.** Exprimer en fonction de $T_{\text{ext}}$, $T_S$, $h$, $e$ et $R$ la puissance reçue par le polystyrène en $R + e$.
+
+**10.** Calculer la résistance thermique $R_N$ à l'interface air-polystyrène en $r = R + e$.
+
+**11.** Dessiner le schéma électrique équivalent de la situation. Doivent figurer : $R_{th}$, $R_N$, $T_{\text{N}_2}$, $T_S$, $T_{\text{ext}}$ et $\varphi_2$.
+
+**12.** En déduire l'expression de $T_S$ et la valeur du flux $\varphi_2$ à travers le polystyrène en fonction de $T_{\text{ext}}$, $T_{\text{N}_2}$, $R_{th}$ et $R_N$.
+
+**13.** Calculer numériquement $\varphi_2$ et la masse d'azote $\dfrac{\mathrm{d}m}{\mathrm{d}t}$ qui s'évapore par unité de temps. Conclusion.
+
+::: {.content-visible when-meta="solution"}
+
+### Solution
+
+**1.** $[\lambda] = \text{W}\cdot\text{m}^{-1}\cdot\text{K}^{-1}$.
+
+**2.** La démonstration est à connaître (bilan sur une coquille sphérique d'épaisseur $\mathrm{d}r$, sans terme de création) :
+$$
+\frac{\partial T}{\partial t} = \frac{\lambda}{\rho c}\,\frac{1}{r^2}\,\frac{\partial}{\partial r}\left(r^2\frac{\partial T}{\partial r}\right).
+$$
+
+**3.** $m = \dfrac{4}{3}\pi R^3\rho_{\text{N}_2} = 3{,}38\ \text{kg}$.
+
+**4.** En régime permanent indépendant du temps, $\dfrac{\partial T}{\partial t} = 0$, d'où $\dfrac{\mathrm{d}}{\mathrm{d}r}\left(r^2\dfrac{\mathrm{d}T}{\mathrm{d}r}\right) = 0$, donc $r^2\dfrac{\mathrm{d}T}{\mathrm{d}r} = a$ et $T(r) = -\dfrac{a}{r} + b$.
+
+Avec les conditions aux limites $T(R) = T_{\text{N}_2}$ et $T(R + e) = T_{\text{ext}}$, on aboutit à
+$$
+T(r) = T_{\text{N}_2} + \left(T_{\text{ext}} - T_{\text{N}_2}\right)\frac{R + e}{e}\left(1 - \frac{R}{r}\right).
+$$
+
+**5.** $\varphi_1 = j_{th}(r)\,S(r) = -\lambda\dfrac{\partial T}{\partial r}\,4\pi r^2 = -4\pi\lambda\left(T_{\text{ext}} - T_{\text{N}_2}\right)\dfrac{R(R + e)}{e}$.
+
+*Remarque :* on trouve bien que le flux se conserve (indépendant de $r$), comme attendu en régime permanent sans terme de création.
+
+$\mathrm{d}\vec{S}$ est orienté suivant $+\vec{u}_r$ et $T_{\text{ext}} > T_{\text{N}_2}$, donc $\varphi_1 < 0$ : le flux est orienté vers le centre du ballon, et l'azote se réchauffe.
+
+Pour la résistance thermique, on adapte les notations pour avoir $R_{th} > 0$ :
+$$
+R_{th} = \frac{T_{\text{N}_2} - T_{\text{ext}}}{\varphi_1} = \frac{e}{4\pi\lambda(R + e)R} = 7{,}58\ \text{K}\cdot\text{W}^{-1}.
+$$
+
+**6.** L'azote reçoit, pendant la durée $\mathrm{d}t$, l'énergie $\mathrm{d}H = -\varphi_1\,\mathrm{d}t$ (signe $-$ car $\varphi_1$ est compté vers l'extérieur ; on change de système). L'énergie gagnée peut être notée $\mathrm{d}U$ ou $\mathrm{d}H$, identiques pour une phase condensée ; on préfère $\mathrm{d}H$ car $L_V$ est une enthalpie massique. Cette énergie sert à vaporiser une masse $\mathrm{d}m$ : $\mathrm{d}H = L_V\,\mathrm{d}m$. Ainsi :
+$$
+\frac{\mathrm{d}m}{\mathrm{d}t} = -\frac{\varphi_1}{L_V} = 4\pi\lambda\left(T_{\text{ext}} - T_{\text{N}_2}\right)\frac{R(R + e)}{eL_V}.
+$$
+
+**7.** $\varphi_1 = -29{,}4\ \text{W}$ et $\dfrac{\mathrm{d}m}{\mathrm{d}t} = 1{,}47\cdot 10^{-4}\ \text{kg}\cdot\text{s}^{-1} = 529\ \text{g}\cdot\text{h}^{-1}$.
+
+**8.** $[h] = \text{W}\cdot\text{m}^{-2}\cdot\text{K}^{-1}$.
+
+**9.** La puissance reçue par le polystyrène en $r = R + e$ vaut $j_e\,4\pi(R + e)^2$. Si $T_{\text{ext}} > T_S$, l'air est plus chaud que le polystyrène, qui reçoit de l'énergie ($P > 0$) ; si $T_{\text{ext}} < T_S$, il en perd ($P < 0$). Dans tous les cas :
+$$
+P = 4\pi(R + e)^2\,h\left(T_{\text{ext}} - T_S\right).
+$$
+
+**10.** $\varphi_c = j_e\,4\pi(R + e)^2 = h\left(T_{\text{ext}} - T_S\right)4\pi(R + e)^2 \quad\Rightarrow\quad R_N = \dfrac{1}{4\pi(R + e)^2h} = 0{,}354\ \text{K}\cdot\text{W}^{-1}$.
+
+```{=latex}
+\noindent
+\begin{minipage}[t]{0.4\linewidth}
+\vspace{0pt}
+\textbf{11.} Schéma électrique équivalent : $R_{th}$ et $R_N$ en série, traversées par le même flux $\varphi_2$ (ci-contre).
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.56\linewidth}
+\vspace{0pt}
+\begin{center}
+\begin{circuitikz}[scale=0.8, transform shape, every node/.style={font=\small}]
+  \draw (0,2) to[R, l=$R_{th}$, i=$\varphi_2$] (3,2) to[R, l=$R_N$] (6,2);
+  \draw[->] (0,0.1) -- (0,1.9) node[midway, left] {$T_{\text{N}_2}$};
+  \draw[->] (3,0.1) -- (3,1.9) node[midway, right] {$T_S$};
+  \draw[->] (6,0.1) -- (6,1.9) node[midway, right] {$T_{\text{ext}}$};
+  \draw (0,0) node[ground] {} (3,0) node[ground] {} (6,0) node[ground] {};
+\end{circuitikz}
+\end{center}
+\end{minipage}
+```
+
+**12.** Le formalisme électrocinétique permet d'écrire $T_{\text{N}_2} - T_S = R_{th}\,\varphi_2$ et $T_S - T_{\text{ext}} = R_N\,\varphi_2$. En éliminant $\varphi_2$ :
+$$
+T_S = \frac{R_NT_{\text{N}_2} + R_{th}T_{\text{ext}}}{R_{th} + R_N}, \qquad
+\varphi_2 = \frac{T_{\text{N}_2} - T_{\text{ext}}}{R_{th} + R_N}.
+$$
+
+**13.** $\varphi_2 = -28{,}1\ \text{W}$, $T_S = 290\ \text{K}$ et $\dfrac{\mathrm{d}m}{\mathrm{d}t} = 1{,}41\cdot 10^{-4}\ \text{kg}\cdot\text{s}^{-1} = 506\ \text{g}\cdot\text{h}^{-1}$.
+
+La perte d'azote est un peu plus faible (environ $4\ \%$) que dans le premier modèle : la résistance d'interface $R_N$ est petite devant celle de l'isolant, et prendre $T_S = T_{\text{ext}}$ était une bonne approximation. À ce rythme, les $3{,}38\ \text{kg}$ d'azote s'évaporent en un peu moins de 7 heures : un tel récipient ne convient qu'au stockage de courte durée.
+
+```{=latex}
+\newpage
+```
+
+:::
+
+
+## Étude simplifiée d'un dissipateur de chaleur (d'après CCP) ($\star\star$)
+
+La performance des puces électroniques utilisées dans les ordinateurs décroît avec leur température. Afin de dissiper une puissance élevée en limitant la température du composant, on installe un dissipateur de chaleur. Ce dissipateur est muni d'ailettes de refroidissement en parallèle. On en étudie une.
+
+Une ailette de refroidissement en aluminium, de conductivité thermique $\lambda = 200\ \text{W}\cdot\text{m}^{-1}\cdot\text{K}^{-1}$, est fixée en $x = 0$ à un corps dont la température est $T_0 = 70\ °\text{C}$, constante. Elle baigne dans l'air ambiant de température $T_a = 20\ °\text{C}$. Le corps à la température $T_0$ occupe le demi-espace $x < 0$. L'ailette est de forme parallélépipédique, d'épaisseur $e = 2\ \text{mm}$, de largeur $a = 3\ \text{cm}$ et de longueur $\ell = 2\ \text{cm}$.
+
+On émet les hypothèses suivantes :
+
+- le régime étudié est stationnaire ;
+- la température d'un point de l'ailette n'est fonction que de $x$ : elle sera donc notée $T(x)$ ;
+- $a$ est très grand devant $e$ (cf. valeurs numériques) ;
+- la puissance thermique cédée à l'air extérieur par la surface latérale $\mathrm{d}S$ d'un élément de longueur $\mathrm{d}x$ (échanges conducto-convectifs) est :
+$$
+\mathrm{d}\mathcal{P} = h\left(T(x) - T_a\right)\mathrm{d}S \qquad\text{avec}\qquad \mathrm{d}S = 2(a + e)\,\mathrm{d}x \approx 2a\,\mathrm{d}x,
+$$
+où $h$ est un coefficient constant : $h = 150$ USI.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[scale=0.85, >=Stealth, every node/.style={font=\small}]
+  % ailette en perspective
+  \draw (0,0) -- (5,0) -- (6.2,1.6) -- (1.2,1.6) -- cycle;
+  \draw (0,0) -- (0,-0.25) -- (5,-0.25) -- (5,0);
+  \draw (5,-0.25) -- (6.2,1.35) -- (6.2,1.6);
+  \draw (2.2,0) -- (3.4,1.6);
+  \draw (2.6,0) -- (3.8,1.6);
+  \node at (3.05,0.8) {$\mathrm{d}S$};
+  \draw[<->] (2.2,-0.5) -- (2.6,-0.5) node[midway, below] {$\mathrm{d}x$};
+  \draw[->] (-0.6,-0.12) -- (6.9,-0.12) node[right] {$x$};
+  \node[left] at (-0.6,-0.12) {$0$};
+  \draw[<->] (1.2,1.9) -- (6.2,1.9) node[midway, above] {$\ell$};
+  \draw[<->] (6.5,0.0) -- (7.5,1.35);
+  \node at (7.25,0.45) {$a$};
+  \node at (5.4,-0.6) {$e$};
+  \node[align=center] at (-0.6,1.2) {corps\\ à $T_0$};
+\end{tikzpicture}
+\end{center}
+```
+
+**1.** Énoncer la loi de Fourier.
+
+**2.** Quelle est la signification physique de cette loi ?
+
+**3.** Quelle est l'unité du coefficient $h$ ?
+
+**4.** Montrer que l'équation différentielle vérifiée par la température $T(x)$ de l'ailette peut se mettre sous la forme :
+$$
+\frac{\mathrm{d}^2T}{\mathrm{d}x^2} - \frac{T(x) - T_a}{L^2} = 0,
+$$
+où $L$ est une longueur caractéristique à exprimer en fonction de $\lambda$, $h$ et $e$.
+
+**5.** Calculer la valeur numérique de $L$.
+
+**6.** Justifier les deux conditions aux limites suivantes vérifiées par $T(x)$ :
+$$
+T(0) = T_0 \qquad\text{et}\qquad -\lambda\left(\frac{\mathrm{d}T}{\mathrm{d}x}\right)_{x=\ell} = h\left(T(\ell) - T_a\right).
+$$
+
+**7.** En déduire la loi $T(x)$ en fonction de $x$ sous la forme :
+$$
+T(x) = T_1 + T_2\left(\operatorname{ch}\left(\frac{x}{L}\right) - f(\ell,L,\lambda,h)\operatorname{sh}\left(\frac{x}{L}\right)\right),
+$$
+où $T_1$ et $T_2$ dépendent de $T_a$ et de $T_0$, et où $f$ est une fonction de $\ell$, $L$, $\lambda$ et $h$ à expliciter.
+
+**8.** Montrer que, compte tenu de la longueur de l'ailette ($\ell = 2\ \text{cm}$), la température de l'ailette est approximativement constante et égale à $T_0$ : on montrera que la valeur absolue de $\dfrac{T(\ell) - T_0}{T_0}$ est voisine de $2\ \%$.
+
+On considère que la température de l'ailette est effectivement constante et égale à $T_0$.
+
+**9.** Calculer l'expression de la puissance thermique $\mathcal{P}$ échangée entre l'ailette, sur toute sa surface, et l'air ambiant.
+
+**10.** Déterminer la puissance thermique $\mathcal{P}'$ échangée entre le corps à la température $T_0$ et l'air ambiant par la surface d'aire $S' = ae$ en l'absence d'ailette ($S'$ est la surface de base de l'ailette en $x = 0$).
+
+**11.** En déduire l'expression de l'efficacité $\eta = \dfrac{\mathcal{P}}{\mathcal{P}'}$. Calculer sa valeur.
+
+::: {.content-visible when-meta="solution"}
+
+### Solution
+
+**1.** $\vec{\jmath}_{th} = -\lambda\,\overrightarrow{\operatorname{grad}}\,T$.
+
+**2.** Il y a diffusion d'énergie des zones de forte température vers celles de faible température.
+
+**3.** $\mathrm{d}\mathcal{P}$ est en W, donc $h$ s'exprime en $\text{W}\cdot\text{K}^{-1}\cdot\text{m}^{-2}$.
+
+**4.** Appliquons le premier principe à une tranche d'épaisseur $\mathrm{d}x$, entre $t$ et $t + \mathrm{d}t$ : $\mathrm{d}U = U(t + \mathrm{d}t) - U(t) = 0$ en régime permanent. La tranche reçoit algébriquement, pendant $\mathrm{d}t$ :
+$$
+\mathrm{d}U = \delta Q = \left(j_{th}(x)\,ea - j_{th}(x + \mathrm{d}x)\,ea - h\left(T(x) - T_a\right)2a\,\mathrm{d}x\right)\mathrm{d}t = \left(-\frac{\mathrm{d}j_{th}}{\mathrm{d}x}ea - 2ah\left(T(x) - T_a\right)\right)\mathrm{d}x\,\mathrm{d}t = 0.
+$$
+Comme $j_{th}(x) = -\lambda\dfrac{\mathrm{d}T}{\mathrm{d}x}$ :
+$$
+\frac{\mathrm{d}^2T}{\mathrm{d}x^2} - \frac{2h}{\lambda e}\left(T(x) - T_a\right) = 0, \qquad L = \sqrt{\frac{\lambda e}{2h}}.
+$$
+
+**5.** $L = 3{,}7\ \text{cm}$.
+
+**6.**
+
+- En $x = 0$, continuité de la température : $T(0) = T_0$.
+- En $x = \ell$, continuité du flux thermique à travers l'extrémité de l'ailette (d'aire $ea$) : $\underbrace{j_{th}(\ell)\,ea}_{x = \ell^-} = \underbrace{h\left(T(\ell) - T_a\right)ea}_{x = \ell^+}$, d'où
+$$
+-\lambda\left(\frac{\mathrm{d}T}{\mathrm{d}x}\right)_{x=\ell} = h\left(T(\ell) - T_a\right).
+$$
+
+**7.** Posons $\theta(x) = T(x) - T_a$. Alors $\dfrac{\mathrm{d}^2\theta}{\mathrm{d}x^2} - \dfrac{\theta(x)}{L^2} = 0$, dont la solution est $\theta(x) = \alpha\operatorname{ch}\left(\dfrac{x}{L}\right) + \beta\operatorname{sh}\left(\dfrac{x}{L}\right)$. Les conditions aux limites imposent :
+$$
+\begin{cases}
+T(0) = T_a + \alpha = T_0 \\[2mm]
+\dfrac{\alpha}{L}\operatorname{sh}\left(\dfrac{\ell}{L}\right) + \dfrac{\beta}{L}\operatorname{ch}\left(\dfrac{\ell}{L}\right) = -\dfrac{h}{\lambda}\left(\alpha\operatorname{ch}\left(\dfrac{\ell}{L}\right) + \beta\operatorname{sh}\left(\dfrac{\ell}{L}\right)\right)
+\end{cases}
+$$
+d'où $\alpha = T_0 - T_a = 50\ \text{K}$ et
+$$
+\beta = -(T_0 - T_a)\,\frac{\operatorname{sh}\left(\frac{\ell}{L}\right) + \frac{hL}{\lambda}\operatorname{ch}\left(\frac{\ell}{L}\right)}{\operatorname{ch}\left(\frac{\ell}{L}\right) + \frac{hL}{\lambda}\operatorname{sh}\left(\frac{\ell}{L}\right)} = -26{,}0\ \text{K}.
+$$
+Finalement, $T(x) = T_1 + T_2\left(\operatorname{ch}\left(\dfrac{x}{L}\right) - f\operatorname{sh}\left(\dfrac{x}{L}\right)\right)$, avec
+$$
+T_1 = T_a, \qquad T_2 = T_0 - T_a, \qquad f(\ell,L,\lambda,h) = \frac{\operatorname{sh}\left(\frac{\ell}{L}\right) + \frac{hL}{\lambda}\operatorname{ch}\left(\frac{\ell}{L}\right)}{\operatorname{ch}\left(\frac{\ell}{L}\right) + \frac{hL}{\lambda}\operatorname{sh}\left(\frac{\ell}{L}\right)}.
+$$
+*Remarque :* si l'on intègre directement en $T(x)$, la solution particulière est $T_a$.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[xscale=3, yscale=0.55, >=Stealth, every node/.style={font=\small}]
+  \draw[->] (0,0) -- (2.2,0) node[right] {$x$ (cm)};
+  \draw[->] (0,0) -- (0,8.6) node[above] {$T$ (K)};
+  \foreach \x in {1,2} \draw (\x,0.1) -- (\x,-0.1) node[below] {\x};
+  \foreach \v/\l in {1/336,3/338,5/340,7/342} \draw (0.02,\v) -- (-0.02,\v) node[left] {\scriptsize \l};
+  % T(x) - 335 tracé : 343.15 - 335 = 8.15 en x = 0
+  \draw[very thick, domain=0:2, samples=60, smooth] plot (\x, {20+273.15-335 + 50*cosh(\x/3.6515) - 25.955*sinh(\x/3.6515)});
+\end{tikzpicture}
+\end{center}
+```
+
+**8.** $T(\ell) = 336\ \text{K}$, donc $\dfrac{T(\ell) - T_0}{T_0} = -2{,}1\cdot 10^{-2}$ (températures en kelvins) : l'écart relatif entre la température du bout de l'ailette et celle de sa base est de $2{,}1\ \%$.
+
+*Nuance :* cet écart rapporté à la température absolue est flatteur. Rapporté à l'écart utile $T_0 - T_a = 50\ \text{K}$, la chute de $7\ \text{K}$ le long de l'ailette représente $14\ \%$ : l'hypothèse « ailette isotherme » n'est qu'approchée.
+
+**9.** $\mathcal{P} = h(T_0 - T_a)(2a\ell + 2e\ell + ae) \simeq 2a\ell h(T_0 - T_a) = 9{,}0\ \text{W}$.
+
+En renonçant à l'hypothèse simplificatrice $T(x) = T_0$, pour une tranche d'épaisseur $\mathrm{d}x$, $\mathrm{d}\mathcal{P} = h\left(T(x) - T_a\right)2(a + e)\,\mathrm{d}x \simeq 2ah\left(T(x) - T_a\right)\mathrm{d}x$. Pour toute l'ailette, en n'oubliant pas les échanges thermiques en $x = \ell$ :
+$$
+\begin{aligned}
+\mathcal{P} &= 2ah\int_0^\ell\left(T(x) - T_a\right)\mathrm{d}x + h\left[T(\ell) - T_a\right]ae
+= 2ah\left[\alpha L\operatorname{sh}\left(\frac{x}{L}\right) + \beta L\operatorname{ch}\left(\frac{x}{L}\right)\right]_0^\ell + h\left(T(\ell) - T_a\right)ae \\
+&= 8{,}5\ \text{W}.
+\end{aligned}
+$$
+Il est normal de trouver un résultat plus faible, car la température réelle de l'ailette est inférieure à $T_0$ : les échanges thermiques sont donc moins intenses.
+
+**10.** $\mathcal{P}' = h(T_0 - T_a)\,ae = 0{,}45\ \text{W}$.
+
+**11.** $\eta = \dfrac{\mathcal{P}}{\mathcal{P}'} = 20$ (ou $19$ avec la valeur exacte $8{,}5\ \text{W}$) : l'ailette permet d'évacuer beaucoup plus d'énergie, et donc d'abaisser la température de la puce.
+
+```{=latex}
+\newpage
+```
+
+:::
+
+## Gel d'un lac (d'après École polytechnique) ($\star\star\star$)
+
+```{=latex}
+\noindent
+\begin{minipage}[t]{0.6\linewidth}
+\vspace{0pt}
+On étudie la formation d'une couche de glace en surface d'un lac dont l'eau est à la température $T_f = 0\ °\text{C}$. L'air atmosphérique est à la température $T_0 < T_f$. Une couche de glace apparaît et se développe progressivement au sein du fluide. On note $\xi(t)$ la position de l'interface entre l'eau et la glace ; la glace occupe l'espace $z \in [0, \xi(t)]$. Soit $T_g(z,t)$ le champ de température dans la glace. La température est continue à l'interface air-glace : $T_g(z = 0, t) = T_0$.
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.36\linewidth}
+\vspace{0pt}
+\begin{center}
+\begin{tikzpicture}[scale=0.8, >=Stealth, every node/.style={font=\small}]
+  \fill[gray!45] (0,0) rectangle (3,-1.6);
+  \node at (1.5,-0.8) {glace};
+  \node at (1.6,0.45) {atmosphère à $T_0$};
+  \node at (1.6,-2.5) {eau liquide à $T_f$};
+  \draw[->] (-0.2,0.3) -- (-0.2,-3.3) node[below] {$z$};
+  \node[left] at (-0.2,0) {$0$};
+  \node[left] at (-0.2,-1.6) {$\xi(t)$};
+  \draw (-0.3,-1.6) -- (-0.1,-1.6);
+\end{tikzpicture}
+\end{center}
+\end{minipage}
+```
+
+**Données :**
+
+```{=latex}
+\begin{center}
+\begin{tabular}{ll}
+conductivité thermique de la glace & $\lambda_g = 2{,}2\ \text{W}\cdot\text{K}^{-1}\cdot\text{m}^{-1}$ \\
+masse volumique de la glace & $\rho_g = 915\ \text{kg}\cdot\text{m}^{-3}$ \\
+capacité thermique massique de la glace & $c_g = 2{,}1\cdot 10^3\ \text{J}\cdot\text{K}^{-1}\cdot\text{kg}^{-1}$ \\
+enthalpie massique de fusion de la glace & $L = 3{,}3\cdot 10^5\ \text{J}\cdot\text{kg}^{-1}$ \\
+température de l'eau & $T_f = 0\ °\text{C}$ \\
+température de l'air & $T_0 = -30\ °\text{C}$
+\end{tabular}
+\end{center}
+```
+
+**1.** Exprimer la loi de Fourier dans la glace.
+
+**2.** Établir l'équation de la diffusion thermique, dite « de la chaleur ».
+
+**3.** Quelles sont les conditions aux limites pour le champ de température dans la glace ? Permettent-elles de déterminer $T_g(z,t)$ ?
+
+**4.** Pourquoi l'eau est-elle mise en mouvement par l'avancée de l'interface ? Dans toute la suite, on négligera toutefois la variation d'énergie cinétique de l'eau qui gèle.
+
+**5.** On désigne par $v_g = \dfrac{\mathrm{d}\xi}{\mathrm{d}t}$ la vitesse de l'interface glace-eau. En raisonnant sur un cylindre vertical de section $S$, exprimer à l'aide de $v_g$ la masse d'eau $\mathrm{d}m$ qui s'est transformée en glace entre les instants $t$ et $t + \mathrm{d}t$.
+
+**6.** Que vaut la variation d'enthalpie de cette masse d'eau entre $t$ et $t + \mathrm{d}t$ ? Effectuer un bilan enthalpique de cette masse d'eau entre ces deux instants pour établir :
+$$
+\lambda_g\left(\frac{\partial T_g}{\partial z}\right)_{\xi(t)} = \rho_gL\,\frac{\mathrm{d}\xi}{\mathrm{d}t}.
+$$
+
+**7.** $v_g$ est suffisamment faible pour que la distribution de température dans la glace soit à tout instant celle de l'état stationnaire (approximation quasi stationnaire). Que devient l'équation de la diffusion thermique dans l'approximation quasi stationnaire ? En déduire le profil $T_g(z,t)$, puis le gradient de température au sein de la glace, en fonction de $\xi(t)$, $T_0$ et $T_f$.
+
+**8.** Déduire alors de la question 6 une équation différentielle sur $\xi(t)$. Montrer qu'alors $\xi(t) = \sqrt{Dt}$, où $D$ est une constante que l'on explicitera en fonction de $\lambda_g$, $\rho_g$, $L$, $T_f$ et $T_0$.
+
+**9.** Application numérique : calculer $D$ pour $T_0 = -30\ °\text{C}$, puis l'épaisseur de glace formée après un jour, une semaine, un mois, six mois.
+
+::: {.content-visible when-meta="solution"}
+
+### Solution
+
+**1.** $\vec{\jmath}_{th} = -\lambda_g\,\dfrac{\partial T_g}{\partial z}\,\vec{u}_z$.
+
+**2.** La démonstration est à connaître :
+$$
+\frac{\partial T_g}{\partial t} = \frac{\lambda_g}{\rho_gc_g}\,\frac{\partial^2T_g}{\partial z^2} = D_g\,\frac{\partial^2T_g}{\partial z^2}.
+$$
+
+**3.** Les conditions aux limites sont $T_g(0,t) = T_0$ et $T_g\left(\xi(t),t\right) = T_f$. Elles ne permettent pas de déterminer $T_g(z,t)$, car l'épaisseur de glace $\xi(t)$ reste inconnue à ce stade : il manque une équation, qui viendra du bilan à l'interface (question 6).
+
+**4.** En gelant, l'eau occupe un volume plus important (le volume massique de la glace est plus grand que celui de l'eau liquide : la glace flotte), donc elle repousse l'eau liquide située en dessous.
+
+**5.** L'interface entre l'eau et la glace est en $\xi(t)$ à la date $t$ et en $\xi(t + \mathrm{d}t)$ à la date $t + \mathrm{d}t$. La masse d'eau qui gèle entre ces deux dates occupe donc, une fois gelée, un volume $S\left(\xi(t + \mathrm{d}t) - \xi(t)\right)$. La masse qui gèle vaut donc $\mathrm{d}m = \rho_gS\left(\xi(t + \mathrm{d}t) - \xi(t)\right)$, soit au premier ordre en $\mathrm{d}t$ :
+$$
+\mathrm{d}m = \rho_gS\,\mathrm{d}t\,\frac{\mathrm{d}\xi}{\mathrm{d}t} = \rho_gSv_g\,\mathrm{d}t.
+$$
+
+**6.** L'enthalpie massique de fusion de la glace est $L$, donc l'enthalpie massique de solidification est $-L$. Alors $\mathrm{d}H = -L\,\mathrm{d}m$.
+
+Comme la transformation a lieu à pression constante, la variation d'enthalpie est égale au transfert thermique reçu par cette masse d'eau. Celle-ci ne reçoit rien de l'eau liquide, isotherme à $T_f$ ; elle échange avec la glace au-dessus, à travers la surface d'altitude $\xi$ :
+$$
+j_{th}\left(\xi(t)\right)S\,\mathrm{d}t = -L\,\mathrm{d}m
+\quad\Rightarrow\quad
+\lambda_g\left(\frac{\partial T_g}{\partial z}\right)_{\xi(t)} = \rho_gL\,\frac{\mathrm{d}\xi}{\mathrm{d}t}.
+$$
+La chaleur latente libérée par la solidification est évacuée vers l'atmosphère à travers la glace.
+
+**7.** Dans l'approximation quasi stationnaire, l'équation de la diffusion thermique devient $\dfrac{\partial^2T_g}{\partial z^2} = 0$, d'où, compte tenu des conditions aux limites :
+$$
+T_g(z,t) = \frac{T_f - T_0}{\xi(t)}\,z + T_0, \qquad \frac{\partial T_g}{\partial z} = \frac{T_f - T_0}{\xi(t)}.
+$$
+
+**8.** On injecte dans l'équation du 6 : $\lambda_g\left(T_f - T_0\right) = \rho_gL\,\xi\dfrac{\mathrm{d}\xi}{\mathrm{d}t}$. En séparant les variables, $\xi\,\mathrm{d}\xi = \dfrac{\lambda_g}{\rho_gL}\left(T_f - T_0\right)\mathrm{d}t$ s'intègre en $\dfrac{1}{2}\left(\xi^2(t) - \xi^2(0)\right) = \dfrac{\lambda_g}{\rho_gL}\left(T_f - T_0\right)t$. Avec $\xi(0) = 0$, on trouve
+$$
+\xi(t) = \sqrt{Dt}, \qquad D = \frac{2\lambda_g}{\rho_gL}\left(T_f - T_0\right).
+$$
+L'épaisseur croît comme $\sqrt{t}$ : plus la glace est épaisse, mieux elle isole, et plus sa croissance ralentit.
+
+**9.** $D = 4{,}37\cdot 10^{-7}\ \text{m}^2\cdot\text{s}^{-1}$ et, avec un mois de 30 jours et 182,5 jours pour six mois :
+
+```{=latex}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$t$ & 1 jour & 1 semaine & 1 mois & 6 mois \\ \hline
+$\xi$ & $19{,}4\ \text{cm}$ & $51{,}4\ \text{cm}$ & $1{,}06\ \text{m}$ & $2{,}62\ \text{m}$ \\ \hline
+\end{tabular}
+\end{center}
+```
+
+*Validité de l'approximation quasi stationnaire :* elle suppose que la chaleur sensible de la glace est négligeable devant la chaleur latente, c'est-à-dire $\dfrac{c_g(T_f - T_0)}{L} = 0{,}19 \ll 1$ (nombre de Stefan). C'est acceptable à $20\ \%$ près. Ces épaisseurs surestiment la réalité : l'air n'est pas à $-30\ °\text{C}$ en permanence, l'échange air-glace n'est pas parfait (résistance conducto-convective en surface), et la neige qui recouvre la glace est un excellent isolant.
+
+```{=latex}
+\newpage
+```
+
+:::
+
+## Température terrestre (d'après ENS) ($\star\star$)
+
+La température $T(r)$, à l'intérieur de la Terre, décroît avec le rayon $r$. La surface de la Terre se situe au rayon $r = R$. La Terre a une conductivité thermique $\lambda$, une masse volumique $\rho$ et une capacité thermique massique $c$, toutes trois uniformes dans ce problème. Elle contient des sources radioactives qui dégagent une puissance thermique par unité de masse $H(r)$ (en $\text{W}\cdot\text{kg}^{-1}$), qui peut varier avec le rayon.
+
+**1.** On note $q$ la densité de flux thermique radial (en $\text{W}\cdot\text{m}^{-2}$) à la profondeur $r$ et à l'instant $t$. Démontrer une équation différentielle reliant $q$, $T$ et $H$.
+
+**2.** En déduire l'expression de l'équation de la diffusion thermique. Donner les unités de toutes les quantités apparaissant dans cette équation en unités de base, c'est-à-dire en kg, K, s et m.
+
+On se place en régime permanent. Les sources radioactives sont concentrées dans la croûte : il n'y a pas de sources radioactives de $r = 0$ à $r = r_m$, et $H$ est uniforme entre les rayons $r_m$ et $R$. La température en surface est $T = T_0$.
+
+**3.** De combien de conditions aux limites a-t-on besoin pour calculer le champ de température dans la Terre ? Quelles sont-elles ?
+
+**4.** Si la Terre était en régime conductif permanent, avec tous ses éléments radioactifs contenus dans la croûte ($r_m \leq r \leq R$), la valeur du gradient de température $\mathrm{d}T/\mathrm{d}r$ en $\text{K}\cdot\text{km}^{-1}$ près de la surface de la Terre serait :
+$$
+\left(\frac{\mathrm{d}T}{\mathrm{d}r}\right)_R = -\frac{\rho H}{3\lambda}R + \frac{\rho H}{3\lambda}\,\frac{r_m^3}{R^2},
+$$
+et la température au centre de la Terre :
+$$
+T_{\text{centre}} = T_0 - \frac{\rho H}{2\lambda}r_m^2 + \frac{\rho H}{6\lambda}R^2 + \frac{\rho H}{3\lambda}\,\frac{r_m^3}{R}.
+$$
+Mener les deux applications numériques et conclure :
+$$
+R = 6370\ \text{km} \qquad \lambda = 4\ \text{W}\cdot\text{m}^{-1}\cdot\text{K}^{-1} \qquad \rho = 2800\ \text{kg}\cdot\text{m}^{-3}
+$$
+$$
+r_m = 6340\ \text{km} \qquad H = 5\cdot 10^{-10}\ \text{W}\cdot\text{kg}^{-1} \qquad T_0 = 290\ \text{K}
+$$
+
+**5.** Exprimer le flux thermique total en surface de la planète en fonction de la quantité totale de puissance radioactive dissipée. Généraliser ce résultat, à partir du résultat de la question 2, pour une puissance radioactive constante dans le temps mais qui varierait en fonction de la profondeur.
+
+On néglige maintenant la sphéricité et les sources radioactives des questions 1 à 5, mais on ne se place pas en régime permanent. Compte tenu de la faible courbure locale de la Terre, on adopte un modèle cartésien unidimensionnel : la température ne dépend que de la profondeur $z$, comptée positivement. La température vérifie donc l'équation de la diffusion thermique sans terme de création.
+
+**6.** Écrire l'équation différentielle vérifiée par la densité de flux thermique.
+
+Au milieu du XIX^e^ siècle, lord Kelvin a imaginé que la Terre a été formée à une température élevée uniforme $T_0$ au moment $t = 0$. Instantanément, sa surface a été soumise à une température $T_S < T_0$. Depuis ce temps-là, la planète se refroidit. Lord Kelvin a modélisé ce refroidissement pour en déduire l'âge de formation de la Terre.
+
+**7.** La densité de flux thermique est donc une fonction de la profondeur et du temps, $q(z,t)$. Vérifier la solution proposée par lord Kelvin,
+$$
+q(z,t) = \frac{A}{\sqrt{Dt}}\exp\left(-\frac{z^2}{4Dt}\right),
+$$
+où $t$ est le temps écoulé depuis la formation de la Terre. Dessiner schématiquement la valeur absolue de la densité de flux thermique en fonction de la profondeur, pour deux époques différentes.
+
+**8.** Les paramètres du problème sont $T_0 - T_S$, $\lambda$, $\rho$ et $c_p$. $A$ est donc de la forme :
+$$
+A = a\left(T_0 - T_S\right)^\alpha\lambda^\beta\rho^\gamma c_p^\delta,
+$$
+où $a$, $\alpha$, $\beta$, $\gamma$ et $\delta$ sont des constantes sans dimension. Calculer $\alpha$, $\beta$, $\gamma$ et $\delta$ par analyse de l'homogénéité de la formule de lord Kelvin.
+
+**9.** On cherche à calculer $a$. Connaissant $q(z,t)$, un calcul d'intégration (non demandé) mène à :
+$$
+T(z,t) = -\frac{2A}{\lambda}\int_0^\xi e^{-s^2}\,\mathrm{d}s + B \qquad\text{où}\qquad \xi = \frac{z}{2\sqrt{Dt}}.
+$$
+Examiner les limites en $t = 0$ et $t \to \infty$ pour déterminer $A$ et $B$. En déduire $a$, sachant que :
+$$
+\int_0^\infty e^{-s^2}\,\mathrm{d}s = \frac{\sqrt{\pi}}{2}.
+$$
+
+**10.** Exprimer la valeur du gradient thermique en surface de la Terre. Lord Kelvin a admis que $T_0 - T_S$ était de l'ordre de $1000\ \text{K}$ à $2000\ \text{K}$, et que la diffusivité thermique $D$ était proche de $10^{-6}\ \text{m}^2\cdot\text{s}^{-1}$ ; l'augmentation de température avec la profondeur mesurée dans les mines indiquait un gradient thermique de $30\ \text{K}\cdot\text{km}^{-1}$. Quel âge de la Terre lord Kelvin a-t-il déduit de son modèle ?
+
+**11.** La Terre a environ 4,5 milliards d'années. Quel est le ou quels sont les ingrédients physiques que lord Kelvin n'aurait pas dû négliger ? Pourquoi l'a-t-il ou les a-t-il négligés ?
+
+::: {.content-visible when-meta="solution"}
+
+### Solution
+
+**1.** La démonstration doit être connue. Une coquille sphérique d'épaisseur $\mathrm{d}r$, de volume $\mathrm{d}V = 4\pi r^2\,\mathrm{d}r$, reçoit pendant $\mathrm{d}t$ :
+$$
+\delta Q = q(r,t)S(r)\,\mathrm{d}t - q(r + \mathrm{d}r,t)S(r + \mathrm{d}r)\,\mathrm{d}t + \rho H(r)\,\mathrm{d}V\,\mathrm{d}t,
+$$
+d'où
+$$
+\rho c\,\frac{\partial T}{\partial t} = -\frac{1}{r^2}\,\frac{\partial}{\partial r}\left(r^2q\right) + \rho H(r).
+$$
+
+**2.** Avec la loi de Fourier $\left(q = -\lambda\dfrac{\partial T}{\partial r}\right)$ :
+$$
+\rho c\,\frac{\partial T}{\partial t} = \frac{\lambda}{r^2}\,\frac{\partial}{\partial r}\left(r^2\frac{\partial T}{\partial r}\right) + \rho H(r).
+$$
+Pour les unités des joules, on passe par $E_c = \dfrac{1}{2}mv^2$, donc $\text{J} = \text{kg}\cdot\text{m}^2\cdot\text{s}^{-2}$. Ainsi :
+$$
+\begin{aligned}
+[c] &= \text{J}\cdot\text{K}^{-1}\cdot\text{kg}^{-1} = \text{K}^{-1}\cdot\text{m}^2\cdot\text{s}^{-2}, &\qquad [H] &= \text{W}\cdot\text{kg}^{-1} = \text{m}^2\cdot\text{s}^{-3}, \\
+[\lambda] &= \text{W}\cdot\text{m}^{-1}\cdot\text{K}^{-1} = \text{kg}\cdot\text{m}\cdot\text{s}^{-3}\cdot\text{K}^{-1}, &\qquad \left[\frac{\lambda}{\rho c}\right] &= \text{m}^2\cdot\text{s}^{-1}, \\
+[\rho] &= \text{kg}\cdot\text{m}^{-3}, &\qquad [T] &= \text{K}, \quad [r] = \text{m}, \quad [t] = \text{s}.
+\end{aligned}
+$$
+
+**3.** On résout successivement l'équation de la diffusion sur $[0, r_m]$, puis sur $[r_m, R]$ :
+
+- pour $0 \leqslant r \leqslant r_m$ : $\dfrac{\mathrm{d}}{\mathrm{d}r}\left(r^2\dfrac{\mathrm{d}T}{\mathrm{d}r}\right) = 0 \Rightarrow r^2\dfrac{\mathrm{d}T}{\mathrm{d}r} = \alpha \Rightarrow T(r) = -\dfrac{\alpha}{r} + \beta$. Comme $T$ ne peut pas diverger en $r = 0$, $\alpha = 0$ : $T(r) = \beta$ ;
+- pour $r_m \leqslant r \leqslant R$ : $\dfrac{\lambda}{r^2}\dfrac{\mathrm{d}}{\mathrm{d}r}\left(r^2\dfrac{\mathrm{d}T}{\mathrm{d}r}\right) = -\rho H \Rightarrow r^2\dfrac{\mathrm{d}T}{\mathrm{d}r} = -\dfrac{\rho H}{3\lambda}r^3 + \gamma \Rightarrow T(r) = -\dfrac{\rho H}{6\lambda}r^2 - \dfrac{\gamma}{r} + \delta$.
+
+On a finalement 3 constantes d'intégration ($\beta$, $\gamma$, $\delta$) : il faut donc 3 conditions aux limites :
+
+- continuité du flux thermique en $r = r_m$ : $q(r_m^-) = q(r_m^+)$ ;
+- continuité de la température en $r = r_m$ (l'énoncé ne précise rien, contact thermique parfait) : $T(r_m^-) = T(r_m^+)$ ;
+- température imposée en surface : $T(R) = T_0$.
+
+**4.** $\left(\dfrac{\mathrm{d}T}{\mathrm{d}r}\right)_R = -10{,}4\ \text{K}\cdot\text{km}^{-1}$ : la température croît d'environ $10\ \text{K}$ par kilomètre de profondeur. C'est le bon ordre de grandeur, mais c'est trois fois moins que le gradient mesuré, de l'ordre de $30\ \text{K}\cdot\text{km}^{-1}$.
+
+Et $T_{\text{centre}} = 447\ \text{K}$. La valeur de la température au centre de la Terre est totalement fausse (elle est de l'ordre de $5000$ à $6000\ \text{K}$) : un régime conductif permanent alimenté par la seule radioactivité crustale ne décrit pas la Terre.
+
+**5.** En régime permanent, la Terre évacue toute l'énergie dégagée par radioactivité. Le transfert thermique en surface est donc
+$$
+\Phi(R) = q(R)S(R) = \frac{4}{3}\pi\left(R^3 - r_m^3\right)\rho H.
+$$
+On retrouve le même résultat par le calcul : $\Phi(R) = -\lambda\left(\dfrac{\mathrm{d}T}{\mathrm{d}r}\right)_R4\pi R^2 = \dfrac{4}{3}\pi\left(R^3 - r_m^3\right)\rho H$.
+
+Si $H$ dépend de $r$, chaque coquille sphérique d'épaisseur $\mathrm{d}r$, de volume $\mathrm{d}V = 4\pi r^2\,\mathrm{d}r$, dégage une puissance $\mathrm{d}P = \rho H\,\mathrm{d}V$. La puissance radioactive totale, entièrement évacuée par transfert thermique en surface, vaut donc
+$$
+\Phi(R) = \int_{r=0}^R4\pi\rho H(r)\,r^2\,\mathrm{d}r.
+$$
+(C'est aussi ce que donne l'intégration de l'équation de la question 2 en régime permanent : $R^2q(R) = \int_0^R\rho H(r)\,r^2\,\mathrm{d}r$.)
+
+**6.** On dérive l'équation de la diffusion thermique par rapport à $z$ et on la multiplie par $-\lambda$ :
+$$
+\frac{\partial q}{\partial t} = \frac{\lambda}{\rho c_p}\,\frac{\partial^2q}{\partial z^2} = D\,\frac{\partial^2q}{\partial z^2}.
+$$
+
+```{=latex}
+\noindent
+\begin{minipage}[t]{0.56\linewidth}
+\vspace{0pt}
+\textbf{7.} On calcule :
+\[
+\frac{\partial q}{\partial t} = \frac{A}{2\sqrt{D}\,t^{3/2}}\left(-1 + \frac{z^2}{2Dt}\right)\exp\left(-\frac{z^2}{4Dt}\right),
+\]
+\[
+\frac{\partial q}{\partial z} = -\frac{A}{\sqrt{Dt}}\,\frac{z}{2Dt}\exp\left(-\frac{z^2}{4Dt}\right),
+\]
+\[
+\frac{\partial^2q}{\partial z^2} = \frac{A}{2\sqrt{D}\,t^{3/2}}\left(-1 + \frac{z^2}{2Dt}\right)\exp\left(-\frac{z^2}{4Dt}\right)\frac{1}{D}.
+\]
+L'équation de la diffusion thermique est bien vérifiée, avec la diffusivité thermique $D = \dfrac{\lambda}{\rho c_p}$.
+
+\medskip
+Avec le temps, la zone refroidie s'étend en profondeur (sur une distance $\sim\sqrt{Dt}$) et le flux en surface diminue comme $1/\sqrt{t}$ (figure ci-contre).
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.4\linewidth}
+\vspace{0pt}
+\begin{center}
+\begin{tikzpicture}[xscale=1.0, yscale=1.0, >=Stealth, every node/.style={font=\small}]
+  \draw[->] (0,0) -- (4.8,0) node[right] {$z$};
+  \draw[->] (0,0) -- (0,3.3) node[above] {$|q|$};
+  \draw[thick, domain=0:4.5, samples=80, smooth] plot (\x, {3/sqrt(1)*exp(-\x*\x/(4*0.25))});
+  \draw[thick, domain=0:4.5, samples=80, smooth] plot (\x, {3/sqrt(3)*exp(-\x*\x/(4*0.75))});
+  \draw[thick, domain=0:4.5, samples=80, smooth] plot (\x, {3/sqrt(10)*exp(-\x*\x/(4*2.5))});
+  \node[right] at (0.55,2.4) {$t_0$};
+  \node at (1.6,1.35) {$3t_0$};
+  \node at (3.2,0.75) {$10t_0$};
+\end{tikzpicture}
+\end{center}
+\end{minipage}
+```
+
+**8.** Les unités de $A$ sont (l'exponentielle est sans unité) :
+$$
+[A] = [q][D]^{1/2}[t]^{1/2} = \left(\text{W}\cdot\text{m}^{-2}\right)\left(\text{m}^2\cdot\text{s}^{-1}\right)^{1/2}(\text{s})^{1/2} = \text{kg}\cdot\text{m}\cdot\text{s}^{-3}.
+$$
+On doit retrouver la forme proposée de $A$ :
+$$
+[A] = \text{K}^\alpha\left(\text{kg}\cdot\text{m}\cdot\text{s}^{-3}\cdot\text{K}^{-1}\right)^\beta\left(\text{kg}\cdot\text{m}^{-3}\right)^\gamma\left(\text{K}^{-1}\cdot\text{m}^2\cdot\text{s}^{-2}\right)^\delta = \text{m}^{\beta - 3\gamma + 2\delta}\,\text{kg}^{\beta + \gamma}\,\text{s}^{-3\beta - 2\delta}\,\text{K}^{\alpha - \beta - \delta}.
+$$
+D'où le système :
+$$
+\begin{cases}
+\beta - 3\gamma + 2\delta = 1 \\
+\beta + \gamma = 1 \\
+-3\beta - 2\delta = -3 \\
+\alpha - \beta - \delta = 0
+\end{cases}
+\qquad\Rightarrow\qquad
+\alpha = 1, \quad \beta = 1, \quad \gamma = 0, \quad \delta = 0.
+$$
+*Attention :* bien tout écrire sous forme d'unités de base du système SI (m, kg, s, K). On peut aussi utiliser la forme matricielle et l'inversion de matrice de la calculatrice. Le résultat $A \propto \lambda\,(T_0 - T_S)$ est indépendant de $\rho$ et $c_p$.
+
+**9.** La Terre était initialement à $T_0$ (en $t = 0$, c'est-à-dire pour $\xi \to \infty$) :
+$$
+T(z,0) = T_0 = -\frac{2A}{\lambda}\int_0^\infty e^{-s^2}\,\mathrm{d}s + B = -\frac{A\sqrt{\pi}}{\lambda} + B.
+$$
+La Terre tend vers un équilibre thermique avec l'extérieur pour $t \to \infty$, c'est-à-dire en $\xi = 0$ : $\displaystyle\lim_{t\to\infty}T(z,t) = T_S = 0 + B$.
+
+Finalement $B = T_S$ et $A = \dfrac{\lambda}{\sqrt{\pi}}\left(T_S - T_0\right)$. Ainsi $a = -\dfrac{1}{\sqrt{\pi}}$ ($A < 0$ : le flux est dirigé vers le haut, la Terre se refroidit).
+
+*Remarque :* on retrouve la formule de l'énoncé en intégrant $q(z,t) = \dfrac{A}{\sqrt{Dt}}\exp\left(-\dfrac{z^2}{4Dt}\right) = -\lambda\dfrac{\partial T}{\partial z}(z,t)$ :
+$$
+T(z,t) - T(0,t) = \int_0^z-\frac{q(x,t)}{\lambda}\,\mathrm{d}x = -\frac{A}{\lambda\sqrt{Dt}}\int_0^z\exp\left(-\frac{x^2}{4Dt}\right)\mathrm{d}x,
+$$
+avec le changement de variable $s = \dfrac{x}{2\sqrt{Dt}}$ ($\mathrm{d}x = 2\sqrt{Dt}\,\mathrm{d}s$ ; $s = 0$ si $x = 0$ et $s = z/2\sqrt{Dt}$ si $x = z$), et $B = T(0,t) = T_S$.
+
+**10.** En surface, pour $z = 0$ :
+$$
+q(0,t) = -\lambda\frac{\partial T}{\partial z}(0,t) = \frac{A}{\sqrt{Dt}} = -\frac{\lambda\left(T_0 - T_S\right)}{\sqrt{\pi Dt}}
+\quad\Rightarrow\quad
+\frac{\partial T}{\partial z}(0,t) = \frac{T_0 - T_S}{\sqrt{\pi Dt}}.
+$$
+Ainsi
+$$
+t = \frac{1}{\pi D}\left(\frac{T_0 - T_S}{\frac{\partial T}{\partial z}(0,t)}\right)^2,
+$$
+soit un âge numérique de $1{,}1\cdot 10^7$ à $4{,}5\cdot 10^7$ ans (avec le gradient thermique en unités SI : $30\cdot 10^{-3}\ \text{K}\cdot\text{m}^{-1}$).
+
+**11.** L'erreur est d'un facteur 100 à 400 !
+
+Lord Kelvin n'a pas pris en compte la radioactivité, source de chaleur interne indispensable au bilan thermique de la planète, mais inconnue à son époque : elle sera découverte par Becquerel en 1896, puis étudiée par Marie Curie. Précisons que dans son article « On the Secular Cooling of the Earth » (*Trans. Roy. Soc. Edin.*, 1864), Kelvin a explicitement écrit qu'il ne tenait compte d'aucun chauffage par réaction chimique.
+
+Un second ingrédient, au moins aussi important, est la **convection** dans le manteau : la Terre n'est pas un solide conducteur homogène. Le manteau, qui se déforme lentement, transporte la chaleur bien plus efficacement que la conduction seule, ce qui maintient un gradient élevé près de la surface sur des durées beaucoup plus longues. Cet argument a été opposé à Kelvin dès 1895 par son ancien assistant John Perry.
+
+```{=latex}
+\newpage
+```
+
+:::
